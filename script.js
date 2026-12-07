@@ -41,10 +41,6 @@ nav.addEventListener('click', event => {
   if (event.target.closest('a')) setMenu(false);
 });
 
-if (!readPreference('cb-intro', session) && !reducedMotion.matches) {
-  document.querySelector('.loader').classList.add('play');
-  savePreference('cb-intro', 'seen', session);
-}
 
 const slides = Array.from(document.querySelectorAll('.slide'));
 const dots = Array.from(document.querySelectorAll('[data-slide]'));
@@ -55,7 +51,18 @@ let active = 0;
 let rotation;
 let userPaused = readPreference('cb-motion', local) === 'paused';
 
-function showSlide(index) {
+let introPlaying = false;
+let sequence = 0;
+let slideAnimations = [];
+
+function animateCopy(slide, from, to) {
+  slideAnimations = Array.from(slide.children, element => element.animate([from, to], {
+    duration: 240, easing: 'ease-in-out', fill: 'both'
+  }));
+  return Promise.allSettled(slideAnimations.map(animation => animation.finished));
+}
+
+function selectSlide(index) {
   slides.forEach((slide, i) => {
     slide.hidden = i !== index;
     dots[i].setAttribute('aria-pressed', String(i === index));
@@ -63,15 +70,74 @@ function showSlide(index) {
   active = index;
   heroArt.dataset.active = String(index);
 }
-function scheduleRotation(delay = 7000) {
+async function showSlide(index) {
   clearTimeout(rotation);
-  if (slides.length < 2 || motionPaused() || document.hidden) return;
+  const current = ++sequence;
+  slideAnimations.forEach(animation => animation.cancel());
+  slideAnimations = [];
+  if (index !== active && !motionPaused()) {
+    const center = { transform: 'translateX(0)', opacity: 1 };
+    await animateCopy(slides[active], center, { transform: 'translateX(100%)', opacity: 0 });
+    if (current !== sequence) return;
+    slideAnimations.forEach(animation => animation.cancel());
+    selectSlide(index);
+    await animateCopy(slides[index], { transform: 'translateX(-100%)', opacity: 0 }, center);
+    if (current !== sequence) return;
+    slideAnimations.forEach(animation => animation.cancel());
+    slideAnimations = [];
+  } else {
+    selectSlide(index);
+  }
+  scheduleRotation();
+}
+
+function scheduleRotation() {
+  clearTimeout(rotation);
+  if (slides.length < 2 || introPlaying || slideAnimations.length || motionPaused() || document.hidden) return;
   rotation = setTimeout(() => {
-    if (!slides[active].contains(document.activeElement) && !document.querySelector('.hero').matches(':hover')) {
-      showSlide((active + 1) % slides.length);
+    if (slides[active].contains(document.activeElement)) scheduleRotation();
+    else showSlide((active + 1) % slides.length);
+  }, 3000);
+}
+
+async function playIntro() {
+  if (readPreference('cb-intro', session) || motionPaused() || userPaused) return;
+  const loader = document.querySelector('.loader');
+  if (!loader) return;
+  introPlaying = true;
+  savePreference('cb-intro', 'seen', session);
+  loader.classList.add('play');
+  try {
+    if (heroArt) {
+      const mark = loader.querySelector('img');
+      const start = mark.getBoundingClientRect();
+      const end = document.querySelector('.brand-mark').getBoundingClientRect();
+      loader.style.setProperty('--logo-x', (end.left - start.left) + 'px');
+      loader.style.setProperty('--logo-y', (end.top - start.top) + 'px');
+      loader.style.setProperty('--logo-scale', String(end.width / start.width));
+      root.classList.add('home-intro');
     }
+    await Promise.allSettled(loader.getAnimations({ subtree: true }).map(animation => animation.finished));
+  } finally {
+    loader.classList.remove('play');
+    root.classList.remove('home-intro');
+    if (heroArt && !motionPaused()) {
+      const elements = [heroArt, ...slides[active].children, document.querySelector('.carousel-controls')];
+      const entrances = elements.map((element, i) => element.animate([
+        { opacity: 0, transform: 'translateY(12px) scale(.97)' },
+        { opacity: 1, transform: 'none' }
+      ], { duration: 320, delay: i * 45, easing: 'ease-out', fill: 'backwards' }));
+      document.querySelectorAll('.headline-row > span').forEach((line, i) => {
+        entrances.push(line.animate([
+          { transform: 'translateY(105%)' },
+          { transform: 'translateY(0)' }
+        ], { duration: 610, delay: 60 + i * 95, easing: 'cubic-bezier(.2,.75,.22,1)', fill: 'backwards' }));
+      });
+      await Promise.allSettled(entrances.map(animation => animation.finished));
+    }
+    introPlaying = false;
     scheduleRotation();
-  }, delay);
+  }
 }
 function setMotionControl() {
   root.classList.toggle('motion-paused', userPaused);
@@ -89,10 +155,10 @@ function toggleMotion() {
 document.querySelectorAll('[data-motion]').forEach(button => button.addEventListener('click', toggleMotion));
 dots.forEach((dot, i) => dot.addEventListener('click', () => {
   showSlide(i);
-  scheduleRotation();
 }));
 document.addEventListener('visibilitychange', () => scheduleRotation());
 reducedMotion.addEventListener('change', setMotionControl);
+playIntro();
 setMotionControl();
 
 if ('IntersectionObserver' in window) {
