@@ -156,10 +156,8 @@ html:not(.js) :is(.motion-control,.controls,.carousel-controls) { display: none;
 .bird { position: fixed; z-index: 4; pointer-events: none; width: 46px; color: var(--ink); opacity: 0; top: 19%; left: -60px; }
 .bird.fly { animation: fly 8s ease-in-out; }
 @keyframes fly { 10% { opacity: .65; } 33% { transform: translate(44vw, 13vh) rotate(13deg); } 73% { opacity: .65; transform: translate(80vw,-8vh) rotate(-14deg); } 100% { transform: translate(116vw,4vh); opacity: 0; } }
-.reveal.visible { animation: arrive .65s both; }
 .motion-paused *, .motion-paused *::before { animation-play-state: paused !important; }
 .motion-paused .loader { display: none; }
-.motion-paused .reveal.visible { animation: none; }
 @media (max-width: 1080px) {
   .header { min-height: 68px; }
   #menu { display: block; }

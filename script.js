@@ -161,16 +161,62 @@ reducedMotion.addEventListener('change', setMotionControl);
 playIntro();
 setMotionControl();
 
-if ('IntersectionObserver' in window) {
+function enableScrollReveals() {
+  if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
+
+  const groups = {
+    heading: '.page-intro > *, .section > :is(.eyebrow, h2, .lede), .tee-heading, .teaser > :is(.eyebrow, h1, .lede)',
+    card: '.medallions > a, .info-grid > article, .client-cards > article, .tee-grid > article',
+    feature: '.feature > *, .raven-section > div, .service-detail, .contact-links, #project-form, .teaser-actions, .closing > a, .client-page-link > a'
+  };
+  const targets = new Map();
+  for (const [kind, selector] of Object.entries(groups)) {
+    document.querySelectorAll(selector).forEach(element => targets.set(element, kind));
+  }
+
+  const running = new Map();
   const observer = new IntersectionObserver(entries => {
+    const rows = new Map();
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
+      const element = entry.target;
+      observer.unobserve(element);
+      if (motionPaused() || element.contains(document.activeElement) || element.matches(':target')) continue;
+
+      const kind = targets.get(element);
+      let delay = 0;
+      if (kind === 'card') {
+        const top = Math.round(entry.boundingClientRect.top);
+        const previous = rows.get(element.parentElement);
+        const order = previous && Math.abs(previous.top - top) < 4 ? previous.order + 1 : 0;
+        rows.set(element.parentElement, { top, order });
+        delay = Math.min(order, 4) * 55;
+      }
+
+      const start = kind === 'card' ? 'translateY(22px) scale(.97)' :
+        kind === 'feature' ? 'translateY(26px)' : 'translateY(14px)';
+      const animation = element.animate([
+        { opacity: 0, transform: start },
+        { opacity: 1, transform: 'none' }
+      ], { duration: kind === 'heading' ? 420 : 540, delay, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' });
+      running.set(element, animation);
+      animation.finished.then(() => running.delete(element), () => running.delete(element));
     }
-  }, { threshold: .12 });
-  document.querySelectorAll('.reveal').forEach(section => observer.observe(section));
+  });
+  targets.forEach((_, element) => observer.observe(element));
+
+  function stopIfPaused() {
+    if (motionPaused()) running.forEach(animation => animation.cancel());
+  }
+  reducedMotion.addEventListener('change', stopIfPaused);
+  new MutationObserver(stopIfPaused).observe(root, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('focusin', event => {
+    running.forEach((animation, element) => {
+      if (element.contains(event.target)) animation.cancel();
+    });
+  });
 }
+enableScrollReveals();
 function launchBird() {
   if (motionPaused() || document.hidden) return;
   bird.classList.add('fly');
