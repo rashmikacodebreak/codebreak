@@ -1,166 +1,117 @@
-// Each point has two positions on the same raven: wings folded and wings lifted.
-function ravenParticles() {
-  const points = [];
-  const turn = Math.PI * 2;
-  const add = (a, b, light) => points.push(...a, ...b, light);
-  function ellipsoid(center, radii, count, tilt, tone) {
-    for (let i = 0; i < count; i++) {
-      const y = 1 - 2 * (i + .5) / count;
-      const ring = Math.sqrt(1 - y * y);
-      const angle = i * 2.39996323;
-      const nx = ring * Math.cos(angle), nz = ring * Math.sin(angle);
-      const x = nx * radii[0], h = y * radii[1];
-      const p = [center[0] + x * Math.cos(tilt) - h * Math.sin(tilt),
-        center[1] + x * Math.sin(tilt) + h * Math.cos(tilt), center[2] + nz * radii[2]];
-      add(p, p, tone + .26 * y + .12 * nz);
-    }
-  }
-  ellipsoid([-.04, -.04, 0], [.73,.38,.32], 1700, .48, .50);
-  ellipsoid([.39,.37,0], [.32,.44,.29], 740, -.20, .54);
-  ellipsoid([.52,.67,0], [.33,.29,.27], 860, .08, .62);
-  for (const side of [-1,1]) {
-    ellipsoid([.68,.72,side*.224], [.048,.046,.032], 52, 0, .18);
-    ellipsoid([.698,.736,side*.25], [.014,.013,.009], 14, 0, .99);
-  }
-  // A tapered, slightly hooked bill with a distinct lower mandible.
-  for (let i = 0; i < 40; i++) {
-    const t = i / 39, r = Math.pow(1-t,.76);
-    for (let j = 0; j < 24; j++) {
-      const a = turn*j/24, y = Math.sin(a);
-      const p = [.72 + .52*t, .64 - .095*t*t + y*r*(y>0?.125:.065), Math.cos(a)*.155*r];
-      add(p,p,.57+.23*y);
-    }
-  }
-  // Feather vanes narrow to a tip around a curved central shaft.
-  function feather(fold, lift, width, tone) {
-    const sample = (curve,t,v) => {
-      const [base,mid,tip] = curve, u = 1-t;
-      return base.map((n,k) => u*u*n + 2*u*t*mid[k] + t*t*tip[k] + v*width[k]);
-    };
-    for(let row=0;row<28;row++) {
-      const t=row/27, vane=Math.pow(Math.sin(Math.PI*t),.68);
-      for(let col=-3;col<=3;col++) {
-        const v=col/3*vane;
-        add(sample(fold,t,v),sample(lift,t,v),tone+(col===0?.19:.045*Math.cos(row*.9+col)));
-      }
-    }
-  }
-  for (const side of [-1,1]) {
-    for (let i=0;i<13;i++) {
-      const t=i/12;
-      const root=[.22-.50*t,.22-.18*t,side*.24];
-      const fold=[root,[-.20-.32*t,.17-.31*t,side*(.49-.06*t)],
-        [-.87+.24*t,-.34-.28*t,side*(.28-.12*t)]];
-      const lift=[root,[.12-.50*t,.56-.26*t,side*(1.05-.12*t)],
-        [.16-1.00*t,.83-.71*t,side*(1.84-.72*t)]];
-      feather(fold,lift,[.082,.065,side*.025],.52+.12*(1-t));
-    }
-  }
-  for(let i=-4;i<=4;i++) {
-    const v=i/4;
-    const tail=[[-.45,-.22,v*.13],[-.87,-.44,v*.21],[-1.39+.20*Math.abs(v),-.67,v*.26]];
-    feather(tail,tail,[0,.024,.055],.44+.07*Math.abs(v));
-  }
-  return new Float32Array(points);
-}
-
 (() => {
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionAllowed = () => !preference.matches && !document.documentElement.classList.contains('motion-paused');
   const stage = document.querySelector('.raven-stage');
-  if (!stage) return;
-  const canvas = stage.querySelector('canvas');
-  const gl = canvas.getContext('webgl', {alpha:true, antialias:true, depth:true});
-  if (!gl) return;
-  const vertex = `
-    attribute vec3 folded, lifted;
-    attribute float shade;
-    uniform float morph, yaw, pitch, aspect, pixelScale, lightTheme;
-    varying float tone;
-    void main() {
-      vec3 p = mix(folded,lifted,morph);
-      float x = cos(yaw)*p.x + sin(yaw)*p.z;
-      float z = -sin(yaw)*p.x + cos(yaw)*p.z;
-      float y = cos(pitch)*p.y - sin(pitch)*z;
-      z = sin(pitch)*p.y + cos(pitch)*z;
-      float distance = 5.2-z;
-      gl_Position = vec4(x*3.35/aspect, (y-.04)*3.35, distance-2.0, distance);
-      gl_PointSize = clamp(pixelScale*5.2/distance,1.0,8.0);
-      float value = clamp(shade+.095*z,.18,1.0);
-      tone = mix(value, .06+.38*value, lightTheme);
-    }`;
-  const fragment = `
-    precision mediump float;
-    varying float tone;
-    void main() {
-      if (distance(gl_PointCoord, vec2(.5)) > .5) discard;
-      gl_FragColor = vec4(vec3(tone),1.0);
-    }`;
-  const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader,source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) return;
-    gl.attachShader(program,shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return;
-  gl.useProgram(program);
-  const particles = ravenParticles();
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER,particles,gl.STATIC_DRAW);
-  for (const [name,size,offset] of [['folded',3,0],['lifted',3,3],['shade',1,6]]) {
-    const attribute = gl.getAttribLocation(program,name);
-    gl.enableVertexAttribArray(attribute);
-    gl.vertexAttribPointer(attribute,size,gl.FLOAT,false,28,offset*4);
-  }
-  gl.enable(gl.DEPTH_TEST);
-  const uniform = {};
-  for (const name of ['morph','yaw','pitch','aspect','pixelScale','lightTheme'])
-    uniform[name] = gl.getUniformLocation(program,name);
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let visible=false, frame=0, last=0, elapsed=0, targetX=0, targetY=0, x=0, y=0;
-  function request() {
-    if (visible && !document.hidden && !frame && !gl.isContextLost()) frame=requestAnimationFrame(draw);
-  }
-  function draw(now) {
-    frame=0;
-    if (!visible || document.hidden || gl.isContextLost()) { last=0; return; }
-    const moving=!motion.matches && !document.documentElement.classList.contains('motion-paused');
-    const dt=last ? Math.min((now-last)/1000,.05) : 0;
-    last=moving ? now : 0;
-    if (moving) {
-      elapsed+=dt;
-      const ease=1-Math.exp(-5*dt);
-      x+=(targetX-x)*ease;
-      y+=(targetY-y)*ease;
+  if (stage) {
+    const canvas = stage.querySelector('canvas');
+    const image = stage.querySelector('img');
+    const context = canvas.getContext('2d');
+    const sample = document.createElement('canvas');
+    const source = sample.getContext('2d', { willReadFrequently: true });
+    const pointer = { x: 0, y: 0, active: false };
+    let points = [], width = 0, height = 0, frame = 0, visible = true;
+
+    function resize() {
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      request();
     }
-    const ratio=Math.min(devicePixelRatio || 1,2);
-    const w=Math.max(1,Math.round(stage.clientWidth*ratio)), h=Math.max(1,Math.round(stage.clientHeight*ratio));
-    if (canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
-    gl.viewport(0,0,w,h);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const phase=(1-Math.cos(elapsed*.70))*.5;
-    gl.uniform1f(uniform.morph,.16+.84*phase);
-    gl.uniform1f(uniform.yaw,-.66+.42*Math.sin(elapsed*.43)+x*.92);
-    gl.uniform1f(uniform.pitch,-.19+y*.34);
-    gl.uniform1f(uniform.aspect,w/h);
-    gl.uniform1f(uniform.pixelScale,Math.max(1.35,stage.clientHeight*.0041)*ratio);
-    gl.uniform1f(uniform.lightTheme,document.documentElement.dataset.theme==='light'?1:0);
-    gl.drawArrays(gl.POINTS,0,particles.length/7);
-    stage.classList.add('particles-ready');
-    if (moving) request();
+
+    function request() {
+      if (!frame && visible) frame = requestAnimationFrame(draw);
+    }
+
+    function draw() {
+      frame = 0;
+      const animate = motionAllowed();
+      stage.classList.toggle('particles-ready', animate);
+      if (!animate) {
+        for (const point of points) point.amount = 0;
+        pointer.active = false;
+        return;
+      }
+      const size = Math.min(width, height) * .82;
+      const radius = Math.min(110, width * .25);
+      const light = document.documentElement.dataset.theme === 'light';
+      let settling = false;
+      context.clearRect(0, 0, width, height);
+      for (const point of points) {
+        const bx = width / 2 + point.x * size;
+        const by = height / 2 + point.y * size;
+        const dx = bx - pointer.x;
+        const dy = by - pointer.y;
+        const distance = Math.hypot(dx, dy);
+        const near = pointer.active ? Math.max(0, 1 - distance / radius) ** 1.6 : 0;
+        point.amount += (near - point.amount) * .13;
+        if (Math.abs(near - point.amount) > .001) settling = true;
+        else point.amount = near;
+        const depth = point.vz * point.amount;
+        const scale = 1.6 / (1.6 - depth);
+        const x = width / 2 + (point.x + point.vx * point.amount) * size * scale;
+        const y = height / 2 + (point.y + point.vy * point.amount) * size * scale;
+        context.globalAlpha = Math.max(.25, .94 - point.amount * .38 + depth * .18);
+        context.fillStyle = light ? point.ink : point.color;
+        context.beginPath();
+        context.arc(x, y, Math.max(.37, size / 460) * scale, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.globalAlpha = 1;
+      if (settling) request();
+    }
+
+    function initialize() {
+      const resolution = stage.clientWidth < 480 ? 150 : 182;
+      sample.width = sample.height = resolution;
+      source.drawImage(image, 0, 0, resolution, resolution);
+      const pixels = source.getImageData(0, 0, resolution, resolution).data;
+      for (let y = 0; y < resolution; y++) {
+        for (let x = 0; x < resolution; x++) {
+          const i = (y * resolution + x) * 4;
+          if (pixels[i + 3] < 100) continue;
+          const gray = Math.round(78 + pixels[i] * .69);
+          points.push({
+            x: x / resolution - .5,
+            y: y / resolution - .5,
+            vx: (Math.random() - .5) * .5,
+            vy: (Math.random() - .5) * .52,
+            vz: (Math.random() - .54) * 1.4,
+            amount: 0,
+            ink: 'rgb('+Math.round(gray*.38)+' '+Math.round(gray*.38)+' '+Math.round(gray*.38)+')',
+            color: 'rgb('+gray+' '+gray+' '+gray+')'
+          });
+        }
+      }
+      if (!points.length) return;
+      new ResizeObserver(resize).observe(stage);
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) request();
+      }).observe(stage);
+      function trackPointer(event) {
+        const bounds = stage.getBoundingClientRect();
+        pointer.x = event.clientX - bounds.left;
+        pointer.y = event.clientY - bounds.top;
+        pointer.active = true;
+        request();
+      }
+      stage.addEventListener('pointerdown', trackPointer);
+      stage.addEventListener('pointermove', trackPointer);
+      const clear = () => { pointer.active = false; request(); };
+      for (const event of ['pointerleave', 'pointerup', 'pointercancel']) stage.addEventListener(event, clear);
+      preference.addEventListener('change', request);
+      new MutationObserver(request).observe(document.documentElement, { attributes:true, attributeFilter:['class','data-theme'] });
+      resize();
+    }
+
+    if (context && source) {
+      const start = () => { try { initialize(); } catch { /* Keep the static mascot when pixel sampling is unavailable. */ } };
+      if (image.complete && image.naturalWidth) start();
+      else image.addEventListener('load', start, { once:true });
+    }
   }
-  stage.addEventListener('pointermove',event=>{
-    if(event.pointerType==='touch') return;
-    const box=stage.getBoundingClientRect();
-    targetX=2*(event.clientX-box.left)/box.width-1;
-    targetY=2*(event.clientY-box.top)/box.height-1;
-  });
-  stage.addEventListener('pointerleave',()=>{targetX=targetY=0;});
-  canvas.addEventListener('webglcontextlost',()=>stage.classList.remove('particles-ready'));
-  new ResizeObserver(request).observe(stage);
-  new IntersectionObserver(([entry])=>{ visible=entry.isIntersecting; last=0; request(); }).observe(stage);
-  new MutationObserver(request).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']});
-  motion.addEventListener('change',request);
-  document.addEventListener('visibilitychange',()=>{last=0;request();});
+
 })();
