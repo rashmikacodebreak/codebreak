@@ -249,48 +249,65 @@ html:not(.js) :is(.motion-control,.controls,.carousel-controls) { display: none;
 .film-window {
   position: relative;
   overflow: hidden;
-  padding-block: 1rem;
-  background: #111114;
-  border-block: 1px solid #626268;
+  height: clamp(10rem, 18vw, 15rem);
   color: #f6f6f8;
+  background: var(--bg);
 }
-.film-window::before, .film-window::after {
-  position: absolute;
-  z-index: 1;
-  inset-inline: 0;
-  height: .43rem;
-  background: repeating-linear-gradient(90deg, transparent 0 .38rem, #a4a4aa .38rem 1.05rem, transparent 1.05rem 1.42rem);
-  content: '';
-}
-.film-window::before { top: .25rem; }
-.film-window::after { bottom: .25rem; }
 .film-track {
-  display: flex;
-  width: max-content;
+  height: 100%;
+  perspective: max(720px, 105vw);
 }
 .film-sequence {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: max(clamp(11rem, 24vw, 23rem), 12vw);
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
-.film-sequence + .film-sequence { display: none; }
-.film-animated .film-sequence + .film-sequence { display: grid; }
-.film-animated .film-track { animation: film-roll 65s linear infinite; }
-.film-animated .film-window:hover .film-track { animation-play-state: paused; }
 .film-frame {
+  position: relative;
+  flex: 0 0 var(--frame-width, 32vw);
   display: grid;
   place-items: center;
-  min-height: clamp(6.5rem, 13vw, 10rem);
+  height: clamp(6.8rem, 12vw, 9.5rem);
   padding: 1rem;
-  border: 2px solid #111114;
-  background: radial-gradient(ellipse at 50% 0%, #3e3e47, #202026 75%);
+  box-sizing: border-box;
+  border: solid #13180e;
+  border-width: 12px 2px;
   font-size: clamp(1rem, 2.2vw, 1.65rem);
   font-weight: 700;
+  line-height: 1.15;
   text-align: center;
 }
-@keyframes film-roll {
-  to { transform: translateX(-50%); }
+.film-frame::before, .film-frame::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 6px;
+  background: radial-gradient(ellipse 4px 3px at center, #afbe95 87%, transparent) 0 0 / 6.25% 100% repeat-x;
 }
+.film-frame::before { top: -9px; }
+.film-frame::after { bottom: -9px; }
+.film-ring .film-sequence {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: film-orbit 55s linear infinite;
+}
+.film-ring .film-track { transform: rotateX(-5deg); transform-style: preserve-3d; }
+.film-ring .film-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--frame-width);
+  backface-visibility: hidden;
+  transform: translate(-50%, -50%) rotateY(var(--angle)) translateZ(var(--radius));
+}
+@keyframes film-orbit {
+  from { transform: translateZ(calc(-1 * var(--radius))) rotateY(0deg); }
+  to { transform: translateZ(calc(-1 * var(--radius))) rotateY(-360deg); }
+}
+.motion-paused .film-ring .film-sequence { animation-play-state: paused; }
+@media (hover: hover) { .film-window:hover .film-sequence { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .film-ring .film-sequence { animation-play-state: paused; } }
+
 .client-details { margin-block: 1rem 2rem; }
 .client-cards {
   display: grid;
@@ -313,7 +330,6 @@ html:not(.js) :is(.motion-control,.controls,.carousel-controls) { display: none;
 .client-summary p { margin: 0; color: var(--muted); }
 .client-page-link { margin-bottom: 2rem; }
 @media (prefers-reduced-motion: reduce) {
-  .film-animated .film-track { animation: none; }
 }
 
 .hero {
@@ -470,13 +486,6 @@ nav .venture-link:hover, nav .venture-link:focus-visible {
   background: linear-gradient(140deg, #f0ffbb, #c1f73c 48%, #91bb27 100%);
 }
 .medal:hover, .medal:focus-visible { border-color: var(--accent-edge); }
-.film-window {
-  background: #111608;
-  border-color: var(--accent-edge);
-}
-.film-window::before, .film-window::after {
-  background: repeating-linear-gradient(90deg, transparent 0 .38rem, #9fca47 .38rem 1.05rem, transparent 1.05rem 1.42rem);
-}
 .film-frame { background: radial-gradient(ellipse at 50% 0%, #334318, #161e0c 75%); }
 .film-frame:nth-child(3n + 1) {
   background: var(--accent);
@@ -519,3 +528,19 @@ nav .venture-link:hover, nav .venture-link:focus-visible {
 
 .headline-row { display: block; overflow: clip; padding-block: .1em; margin-block: -.1em; }
 .headline-row > span { display: block; }
+
+.pointer-spotlight {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 240px;
+  height: 240px;
+  z-index: 30;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, rgb(183 245 67 / 9%), rgb(183 245 67 / 4%) 38%, transparent 72%);
+  transition: opacity .18s ease;
+}
+.pointer-spotlight.active { opacity: 1; }
+.motion-paused .pointer-spotlight { display: none; }
+@media (prefers-reduced-motion: reduce) { .pointer-spotlight { display: none; } }

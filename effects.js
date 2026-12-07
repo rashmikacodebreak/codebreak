@@ -131,11 +131,46 @@
   }
 
   document.querySelectorAll('[data-client-film]').forEach(film => {
-    const track = film.querySelector('.film-track');
-    track.append(track.firstElementChild.cloneNode(true));
-    const updateMotion = () => film.classList.toggle('film-animated', !preference.matches);
-    preference.addEventListener('change', updateMotion);
-    updateMotion();
+    const frames = film.querySelectorAll('.film-frame');
+    if (frames.length < 3) return;
+    frames.forEach((frame, index) => {
+      frame.style.setProperty('--angle', (360 * index / frames.length) + 'deg');
+    });
+    function sizeRing() {
+      const width = Math.max(160, film.clientWidth * .34);
+      const radius = width / (2 * Math.tan(Math.PI / frames.length));
+      film.style.setProperty('--frame-width', width + 'px');
+      film.style.setProperty('--radius', radius + 'px');
+      film.classList.add('film-ring');
+    }
+    sizeRing();
+    new ResizeObserver(sizeRing).observe(film);
   });
 
+  const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  const glow = document.createElement('div');
+  glow.className = 'pointer-spotlight';
+  glow.setAttribute('aria-hidden', 'true');
+  document.body.append(glow);
+  let pending = 0, x = 0, y = 0;
+  function hideGlow() {
+    cancelAnimationFrame(pending);
+    pending = 0;
+    glow.classList.remove('active');
+  }
+  window.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || !finePointer.matches || !motionAllowed()) {
+      hideGlow();
+      return;
+    }
+    x = event.clientX;
+    y = event.clientY;
+    if (!pending) pending = requestAnimationFrame(() => {
+      pending = 0;
+      glow.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%)';
+      glow.classList.add('active');
+    });
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', hideGlow);
+  window.addEventListener('blur', hideGlow);
 })();
