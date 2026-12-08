@@ -535,25 +535,44 @@ nav .venture-link:hover, nav .venture-link:focus-visible {
 .motion-paused .pointer-spotlight { display: none; }
 @media (prefers-reduced-motion: reduce) { .pointer-spotlight { display: none; } }
 
-.founder-profile {
+.team-profiles {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 1.4rem clamp(1.5rem, 4vw, 4rem);
-  margin: 2rem 0;
-  padding: clamp(1.2rem, 3vw, 3rem);
+  gap: clamp(1rem, 2vw, 2rem);
+  margin-top: 2rem;
+}
+.team-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 20%) minmax(0, 43rem);
+  align-items: center;
+  gap: clamp(1.25rem, 3.5vw, 3.2rem);
+  min-height: clamp(25rem, 40vw, 35.75rem);
+  padding: clamp(1.5rem, 3vw, 3rem) clamp(.75rem, 1vw, 1rem);
   border: 1px solid var(--line);
+  border-radius: 3px;
   background: var(--panel);
 }
-.founder-profile img { grid-row: span 2; align-self: center; width: 100%; height: auto; }
-.founder-story .eyebrow { display: flex; align-items: center; gap: .8rem; }
-.founder-story .eyebrow::before { content: ""; width: 2rem; height: 2px; background: var(--accent-text); }
-.founder-story blockquote { margin: 0; max-width: 60ch; font: 400 clamp(1.12rem, 1.6vw, 1.5rem)/1.5 Georgia, serif; }
-.founder-story blockquote p { margin: 1em 0 0; }
-.founder-profile figcaption { display: grid; align-content: start; }
-.founder-profile figcaption span, .cofounder-list span { color: var(--muted); font-size: .9rem; }
-.cofounder-list { margin: 0; padding: 0; list-style: none; }
-.cofounder-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
-@media (max-width: 680px) {
-  .founder-profile { grid-template-columns: 1fr; }
-  .founder-profile img { grid-row: auto; max-width: 22rem; }
+.team-profile img, .team-portrait-space {
+  width: 100%;
+  aspect-ratio: 13 / 14;
+  border-radius: 2px;
 }
+.team-profile img { object-fit: cover; object-position: center 36%; }
+.team-portrait-space { background: var(--bg); border: 1px solid var(--line); }
+.team-profile-copy blockquote {
+  margin: 0 0 1.5rem;
+  font: 400 clamp(1.15rem, 1.65vw, 1.5rem)/1.48 Georgia, serif;
+}
+.team-profile-copy blockquote p { margin: 0; color: var(--ink); font: inherit; }
+.team-profile-copy blockquote p + p { margin-top: .7em; }
+.team-profile-copy h3 { margin: 0; font: 600 1.2rem/1.3 Georgia, serif; }
+.team-profile-copy .team-position { margin: .3rem 0 0; color: var(--muted); font-size: .9rem; }
+@media (max-width: 680px) {
+  .team-profile {
+    min-height: 0;
+    grid-template-columns: minmax(0, 26%) minmax(0, 1fr);
+    gap: .9rem;
+    padding: 1.25rem .8rem;
+  }
+  .team-profile-copy blockquote { font-size: 1rem; }
+}
+
