@@ -554,7 +554,7 @@ nav .venture-link:hover, nav .venture-link:focus-visible {
 .team-profile img, .team-portrait-space {
   width: 100%;
   aspect-ratio: 13 / 14;
-  border-radius: 2px;
+  border-radius: clamp(12px, 1.5vw, 20px);
 }
 .team-profile img { object-fit: cover; object-position: center 36%; }
 .team-portrait-space { background: var(--bg); border: 1px solid var(--line); }
