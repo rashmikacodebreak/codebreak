@@ -542,7 +542,7 @@ nav .venture-link:hover, nav .venture-link:focus-visible {
 }
 .team-profile {
   display: grid;
-  grid-template-columns: minmax(0, 20%) minmax(0, 43rem);
+  grid-template-columns: minmax(0, 20%) minmax(0, 1fr);
   align-items: center;
   gap: clamp(1.25rem, 3.5vw, 3.2rem);
   min-height: 0;
