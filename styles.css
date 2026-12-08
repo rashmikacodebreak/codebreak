@@ -545,7 +545,7 @@ nav .venture-link:hover, nav .venture-link:focus-visible {
   grid-template-columns: minmax(0, 20%) minmax(0, 43rem);
   align-items: center;
   gap: clamp(1.25rem, 3.5vw, 3.2rem);
-  min-height: clamp(25rem, 40vw, 35.75rem);
+  min-height: 0;
   padding: clamp(1.5rem, 3vw, 3rem) clamp(.75rem, 1vw, 1rem);
   border: 1px solid var(--line);
   border-radius: 3px;
@@ -553,10 +553,10 @@ nav .venture-link:hover, nav .venture-link:focus-visible {
 }
 .team-profile img, .team-portrait-space {
   width: 100%;
-  aspect-ratio: 13 / 14;
+  aspect-ratio: 4 / 5;
   border-radius: clamp(12px, 1.5vw, 20px);
 }
-.team-profile img { height: auto; object-fit: cover; object-position: center 36%; }
+.team-profile img { height: auto; object-fit: contain; object-position: center; }
 .team-portrait-space { background: var(--bg); border: 1px solid var(--line); }
 .team-profile-copy blockquote {
   margin: 0 0 1.5rem;
