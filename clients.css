@@ -29,7 +29,7 @@
 .client-logo.blackbean { background: radial-gradient(ellipse at top, #40291d, #170e0b); }
 .client-logo.tki { background: black; }
 .client-logo.retro img { width: 100%; height: 100%; object-fit: cover; }
-.cinema-strip { position: relative; margin-block: 0 2rem; overflow: hidden; }
+.cinema-strip { position: relative; margin-block: clamp(24px, 3vw, 48px) 2rem; overflow: hidden; }
 .cinema-strip canvas { display: block; width: 100%; height: clamp(144px, 16vw, 290px); position: static; pointer-events: none; }
 .reel-logos { display: flex; overflow-x: auto; }
 .reel-logos .client-logo { flex: 0 0 clamp(164px, 24vw, 360px); }
