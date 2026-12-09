@@ -801,106 +801,82 @@ header #nav a[aria-current] { background: var(--lens); }
   }
 }
 
-/* Reflected colour remains visible even against the plain page background. */
-@media (prefers-reduced-transparency: no-preference) {
-  body {
-    background-image: radial-gradient(ellipse 36vw 150px at 76% 0, rgb(178 235 66 / 10%), transparent),
-      radial-gradient(ellipse 32vw 170px at 15% 0, rgb(255 255 255 / 8%), transparent);
-    background-repeat: no-repeat;
-  }
-  header #nav a, header .brand { text-shadow: 0 1px 4px rgb(0 0 0 / 55%); }
-  [data-theme="light"] header #nav a, [data-theme="light"] header .brand { text-shadow: 0 1px 4px #fff; }
-}
 
-/* Curved glass with narrow specular highlights and lime-tinted edges */
+/* Clear glass. The backdrop supplies the colour. */
 @media not all and (prefers-reduced-transparency: reduce) {
-  :root {
-    --glass-filter: blur(10px) saturate(165%) brightness(.59);
-    --spectrum: linear-gradient(112deg, #ffffff14, #ffffff09 28%, #ffffff06 48%, #bcff400c 78%, #d9ff8b18);
-    --polish: linear-gradient(176deg, #fff5 -12%, #fff0 28%),
-      radial-gradient(ellipse 45% 26% at 75% 106%, #fff5, transparent);
-    --bevel: inset 0 1px 1px #fffe, inset 0 -2px 2px #ffffff71,
-      inset 3px 0 4px -2px #ffffff, inset -3px 0 4px -2px #e6ffa4,
-      inset 0 0 10px #ffffff20, 0 6px 18px var(--glass-shadow);
-  }
-  :root[data-theme="light"] {
-    --glass-filter: blur(11px) saturate(155%) brightness(1.12);
-    --spectrum: linear-gradient(112deg, #ffffffac, #ffffff45 28%, #ffffff30 48%, #deff991f 78%, #b7f53f29);
+  header, header nav.open, .controls button, .button, .carousel-controls, .medal,
+  .service-detail, .foot, .tee-shop .tee-card, .tee-shop .tee-cart, .client-card,
+  .info-grid article, .team-profile, .contact form, .mock {
+    --gx: 12%;
+    --gy: 0%;
+    --gleam: .075;
+    --shine: radial-gradient(ellipse 92px 55px at var(--gx) var(--gy), rgb(255 255 255 / var(--gleam)), transparent 100%),
+      radial-gradient(ellipse 135px 14px at var(--gx) 0%, #ffffff80, transparent 88%),
+      radial-gradient(ellipse 140px 12px at calc(100% - var(--gx)) 100%, #ffffff60, transparent 90%);
+    --edge-light: inset 1px 1px 1px #ffffff9c, inset -1px -1px 1px #ffffff80,
+      inset 0 0 5px #ffffff24, 0 5px 14px #0001;
   }
   header {
+    touch-action: pan-y pinch-zoom;
     border-color: transparent;
-    box-shadow: 0 9px 22px -9px #0000004a, 12px 10px 30px -15px #bbf64a30;
-  }
-  [data-theme="light"] header {
-    border-color: #61723c40;
-    box-shadow: 0 10px 20px -9px #33420d38, 0 2px 4px #17200914;
-  }
-  [data-theme="light"] header::before {
-    box-shadow: inset 0 2px 2px white, inset 0 -3px 4px #64752e38, inset 3px 0 6px #8b948155, inset -4px 0 6px #b7ed5280;
+    box-shadow: 0 7px 19px #0002;
+    --glass-filter: blur(2.4px);
   }
   header::before {
-    background-image:
-      radial-gradient(ellipse 90px 9px at 9% 5%, #fff9, transparent),
-      radial-gradient(ellipse 15% 85% at 6% -32%, #fff 0%, #ffffff80 39%, transparent 54%),
-      radial-gradient(ellipse 17% 74% at 89% 128%, #fff 0%, #ffffff90 42%, transparent 58%),
-      radial-gradient(ellipse 28% 66% at 18% -29%, #fff4, #ffffff17 88%, transparent 92%),
-      radial-gradient(ellipse 27% 44% at 76% 116%, #dcff9466, transparent 87%),
-      linear-gradient(180deg, #fff4, transparent 17% 78%, #ffffff1c),
-      var(--spectrum);
-    box-shadow: inset 0 2px 2px #ffffffbf, inset 0 -2px 3px #ffffffa6,
-      inset 5px 0 5px -2px #ffffffbd, inset -5px 0 5px -2px #edffb8bd,
-      inset 0 0 11px #ffffff50;
+    background: var(--shine);
+    box-shadow: inset 2px 2px 3px -1px #ffffff9c, inset -2px -2px 3px -1px #ffffff91,
+      inset 0 0 7px #ffffff26, inset 0 0 2px #0009;
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
   }
+  header.refractive::before { backdrop-filter: url("#cb-refraction") blur(1.8px); }
   @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
-  header::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    pointer-events: none;
-    padding: 2.5px;
-    background: linear-gradient(112deg, #fff, #ffffff55 2%, #fff 5% 10%, #d4ff765e 16%, #ffffff42 29%, #ffffff60 49%, #fff 58%, #fff5 67%, #c6f75e8c 80%, #fff 89% 94%, #ffffff80 98%, #fff);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-  }
-  }
-  header .controls button, header #nav.lens-ready::before,
-  .carousel-controls, .button.outline, .entertainment .button.outline {
-    background-image: var(--polish), var(--spectrum);
-    box-shadow: var(--bevel);
-    border-color: #ffffff69;
-  }
-  .medal, .service-detail, .foot, .tee-shop .tee-card, .tee-shop .tee-cart,
-  .client-card, .info-grid article, .team-profile, .contact form, .mock, header nav.open {
-    background-image: var(--polish), radial-gradient(ellipse at 0 0, #ffffff18, transparent 62%),
-      radial-gradient(ellipse at 100% 100%, #c4ff480e, transparent 62%);
-    box-shadow: var(--bevel);
-  }
-  .button:not(.outline), .hero .button:not(.outline), .entertainment .button:not(.outline), .tee-shop .button:not(.outline) {
-    background-image: var(--polish), linear-gradient(180deg, #fff5, transparent 55%, #688b0029);
-    box-shadow: inset 0 2px 2px #fffe, inset 0 -2px 3px #fff9, 0 5px 14px var(--glass-shadow);
-  }
-  @media (min-width: 1081px) {
-    header #nav.lens-ready::after {
+    header::after {
       content: "";
       position: absolute;
       pointer-events: none;
-      left: 0;
-      top: -13px;
-      width: var(--lens-width);
-      height: 12px;
-      transform: translateX(var(--lens-x));
-      background: radial-gradient(ellipse at 50% 12%, #fff 0%, #ffffff73 26%, transparent 70%);
+      inset: -1px;
+      padding: 2px;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse 150px 75px at var(--gx) var(--gy), white, #fff9 45%, transparent),
+        radial-gradient(ellipse 170px 75px at calc(100% - var(--gx)) calc(100% - var(--gy)), white, transparent),
+        linear-gradient(115deg,#fff9, #ffffff12 28%, #0002 65%, #fff9);
+      -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
     }
   }
-  @media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
-    html:not(.motion-paused) header #nav.lens-ready::after {
-      transition: transform .42s cubic-bezier(.22,.86,.28,1.07), width .34s ease;
-    }
+  header #nav.lens-ready::before, header #nav a[aria-current],
+  header .controls button, .button.outline, .entertainment .button.outline,
+  .carousel-controls, .medal, .service-detail, .foot, .tee-shop .tee-card,
+  .tee-shop .tee-cart, .client-card, .info-grid article, .team-profile, .contact form, .mock {
+    background: var(--shine);
+    border-color: #ffffff24;
+    box-shadow: var(--edge-light);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
   }
+  header #nav.lens-ready a[aria-current] {
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  header #nav.lens-ready::before, header #nav a[aria-current], header .controls button {
+    background-image: radial-gradient(ellipse at 24% -18%,#ffffff60,transparent 50%),
+      radial-gradient(ellipse at 78% 120%,#ffffff42,transparent 50%);
+  }
+  header #nav.lens-ready a[aria-current] { background-image: none; }
+  header .controls button { background-image: var(--shine); }
+  .medal:hover, .medal:focus-visible, .client-card:hover { border-color: var(--accent-edge); }
+  header nav.open { touch-action: pan-y pinch-zoom; background: var(--shine); box-shadow: var(--edge-light); }
+  .button:not(.outline), .hero .button:not(.outline), .entertainment .button:not(.outline), .tee-shop .button:not(.outline) {
+    background-image: var(--shine);
+    box-shadow: var(--edge-light);
+  }
+  header #nav a, header .brand { text-shadow: 0 1px 3px #000, 0 0 6px #0009; }
+  [data-theme="light"] header #nav a, [data-theme="light"] header .brand { text-shadow: 0 1px 3px white, 0 0 6px #fffa; }
   @media (max-width: 1080px) {
-    header::after { padding: 2px; }
-    header #nav a[aria-current] { box-shadow: var(--bevel); background-image: var(--polish); }
+    header nav.open { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   }
 }
