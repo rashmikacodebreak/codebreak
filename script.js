@@ -42,6 +42,37 @@ nav.addEventListener('click', event => {
 });
 
 
+
+// The glass highlight follows the link and returns to the current page on exit.
+function setupNavLens() {
+  const desktop = matchMedia('(min-width: 1081px)');
+  const current = nav.querySelector('[aria-current="page"]');
+  function align(link) {
+    if (!desktop.matches || !link || !link.offsetWidth) {
+      nav.classList.remove('lens-ready');
+      return;
+    }
+    nav.style.setProperty('--lens-x', link.offsetLeft + 'px');
+    nav.style.setProperty('--lens-width', link.offsetWidth + 'px');
+    nav.classList.add('lens-ready');
+  }
+  function restore() {
+    align(nav.querySelector('a:focus-visible') || nav.querySelector('a:hover') || current);
+  }
+  nav.addEventListener('pointerover', event => {
+    const link = event.target.closest('a');
+    if (link) align(link);
+  });
+  nav.addEventListener('pointerleave', () => align(nav.querySelector('a:focus-visible') || current));
+  nav.addEventListener('focusin', event => align(event.target.closest('a')));
+  nav.addEventListener('focusout', () => requestAnimationFrame(restore));
+  window.addEventListener('resize', restore);
+  window.addEventListener('pageshow', restore);
+  document.fonts?.ready.then(restore);
+  restore();
+}
+setupNavLens();
+
 const slides = Array.from(document.querySelectorAll('.slide'));
 const dots = Array.from(document.querySelectorAll('[data-slide]'));
 const heroArt = document.querySelector('.hero-art');
