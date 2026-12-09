@@ -576,3 +576,88 @@ nav .venture-link:hover, nav .venture-link:focus-visible {
   .team-profile-copy blockquote { font-size: 1rem; }
 }
 
+
+/* Frosted navigation and supporting surfaces */
+:root {
+  --glass-bar: rgb(10 10 12 / 78%);
+  --glass-menu: rgb(12 12 14 / 92%);
+  --glass-fill: rgb(25 25 28 / 68%);
+  --glass-edge: rgb(255 255 255 / 16%);
+  --glass-shine: rgb(255 255 255 / 8%);
+  --glass-shadow: rgb(0 0 0 / 19%);
+}
+:root[data-theme="light"] {
+  --glass-bar: rgb(250 250 248 / 80%);
+  --glass-menu: rgb(250 250 248 / 94%);
+  --glass-fill: rgb(255 255 255 / 62%);
+  --glass-edge: rgb(18 22 14 / 15%);
+  --glass-shine: rgb(255 255 255 / 78%);
+  --glass-shadow: rgb(18 22 14 / 6%);
+}
+header {
+  background: transparent;
+  border-color: var(--glass-edge);
+  box-shadow: 0 5px 24px var(--glass-shadow);
+}
+/* A separate layer lets the open menu blur the page independently. */
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  pointer-events: none;
+}
+.controls button, .button.outline, .carousel-controls,
+.client-card, .info-grid article, .team-profile, form {
+  background: linear-gradient(135deg, var(--glass-shine), transparent 58%), var(--panel);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px var(--glass-shine), 0 6px 20px var(--glass-shadow);
+}
+.carousel-controls {
+  width: fit-content;
+  padding-inline: 1rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 100px;
+}
+.controls button { border-radius: 12px; }
+.controls button:hover, .button.outline:hover, .client-card:hover {
+  border-color: var(--accent-edge);
+  box-shadow: inset 0 1px var(--glass-shine), 0 8px 24px var(--glass-shadow);
+}
+header nav a:not(.venture-link):is(:hover, [aria-current]) {
+  color: var(--accent-text);
+  text-decoration-thickness: 2px;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  header::before {
+    background: linear-gradient(110deg, var(--glass-shine), transparent 38%), var(--glass-bar);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    backdrop-filter: blur(22px) saturate(140%);
+  }
+  @media (max-width: 1080px) {
+    header nav {
+      background: var(--glass-menu);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border-color: var(--glass-edge);
+      box-shadow: 0 16px 28px var(--glass-shadow);
+    }
+  }
+  .controls button, .button.outline, .carousel-controls,
+  .client-card, .info-grid article, .team-profile, form {
+    background-color: var(--glass-fill);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+.entertainment .button.outline { background: rgb(15 15 17 / 85%); }
+@media (prefers-reduced-transparency: reduce) {
+  header::before, header nav, .controls button, .button.outline,
+  .carousel-controls, .client-card, .info-grid article, .team-profile, form {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .entertainment .button.outline { background: #111; }
+}
