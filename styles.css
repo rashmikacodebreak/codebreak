@@ -528,8 +528,11 @@ nav .venture-link:hover, nav .venture-link:focus-visible {
   border-radius: 50%;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle, rgb(183 245 67 / 9%), rgb(183 245 67 / 4%) 38%, transparent 72%);
+  background: radial-gradient(circle, rgb(183 245 67 / 17%), rgb(183 245 67 / 7%) 38%, transparent 72%);
   transition: opacity .18s ease;
+}
+[data-theme="light"] .pointer-spotlight {
+  background: radial-gradient(circle, rgb(159 226 22 / 26%), rgb(159 226 22 / 12%) 38%, transparent 72%);
 }
 .pointer-spotlight.active { opacity: 1; }
 .motion-paused .pointer-spotlight { display: none; }

@@ -18,12 +18,11 @@ function setTheme(value) {
   root.dataset.theme = value;
   theme.setAttribute('aria-label', value === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
 }
-const entertainmentPage = Boolean(document.querySelector('main .entertainment'));
-setTheme(!entertainmentPage && readPreference('cb-theme', local) === 'light' ? 'light' : 'dark');
+setTheme(readPreference('cb-theme', local) === 'light' ? 'light' : 'dark');
 theme.addEventListener('click', () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
   setTheme(next);
-  if (!entertainmentPage) savePreference('cb-theme', next, local);
+  savePreference('cb-theme', next, local);
 });
 
 function setMenu(open) {

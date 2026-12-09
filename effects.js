@@ -18,7 +18,6 @@
     new ResizeObserver(sizeRing).observe(film);
   });
 
-  const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
   const glow = document.createElement('div');
   glow.className = 'pointer-spotlight';
   glow.setAttribute('aria-hidden', 'true');
@@ -30,18 +29,23 @@
     glow.classList.remove('active');
   }
   window.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || !finePointer.matches || !motionAllowed()) {
+    if (event.pointerType !== 'mouse' || !motionAllowed()) {
       hideGlow();
       return;
     }
     x = event.clientX;
     y = event.clientY;
-    if (!pending) pending = requestAnimationFrame(() => {
-      pending = 0;
-      glow.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%)';
-      glow.classList.add('active');
-    });
+    if (!glow.classList.contains('active')) {
+      paintGlow();
+    } else if (!pending) {
+      pending = requestAnimationFrame(paintGlow);
+    }
   }, { passive: true });
+  function paintGlow() {
+    pending = 0;
+    glow.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%)';
+    glow.classList.add('active');
+  }
   document.documentElement.addEventListener('pointerleave', hideGlow);
   window.addEventListener('blur', hideGlow);
 })();
