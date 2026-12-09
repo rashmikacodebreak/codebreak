@@ -9,11 +9,14 @@
     const sample = document.createElement('canvas');
     const source = sample.getContext('2d', { willReadFrequently: true });
     const pointer = { x: 0, y: 0, active: false };
+    const shades = Array.from({ length: 256 }, (_, value) => `rgb(${value} ${value} ${value})`);
+    let resolution = 0;
     let points = [], width = 0, height = 0, frame = 0, visible = true;
 
     function resize() {
-      width = stage.clientWidth;
-      height = stage.clientHeight;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      pointer.active = false;
       const ratio = Math.min(devicePixelRatio || 1, 2);
       canvas.width = width * ratio;
       canvas.height = height * ratio;
@@ -28,15 +31,17 @@
     function draw() {
       frame = 0;
       const animate = motionAllowed();
-      stage.classList.toggle('particles-ready', animate);
       if (!animate) {
+        stage.classList.remove('particles-ready');
         for (const point of points) point.amount = 0;
         pointer.active = false;
         return;
       }
-      const size = Math.min(width, height) * .82;
-      const radius = Math.min(110, width * .25);
+      const size = Math.min(stage.clientWidth, stage.clientHeight) * .72;
+      const radius = size * .67;
+      const cell = size / resolution;
       const light = document.documentElement.dataset.theme === 'light';
+      if (!pointer.active && !stage.classList.contains('particles-ready')) return;
       let settling = false;
       context.clearRect(0, 0, width, height);
       for (const point of points) {
@@ -45,7 +50,7 @@
         const dx = bx - pointer.x;
         const dy = by - pointer.y;
         const distance = Math.hypot(dx, dy);
-        const near = pointer.active ? Math.max(0, 1 - distance / radius) ** 1.6 : 0;
+        const near = pointer.active ? Math.max(0, 1 - distance / radius) ** 1.1 : 0;
         point.amount += (near - point.amount) * .13;
         if (Math.abs(near - point.amount) > .001) settling = true;
         else point.amount = near;
@@ -53,35 +58,42 @@
         const scale = 1.6 / (1.6 - depth);
         const x = width / 2 + (point.x + point.vx * point.amount) * size * scale;
         const y = height / 2 + (point.y + point.vy * point.amount) * size * scale;
-        context.globalAlpha = Math.max(.25, .94 - point.amount * .38 + depth * .18);
-        context.fillStyle = light ? point.ink : point.color;
-        context.beginPath();
-        context.arc(x, y, Math.max(.37, size / 460) * scale, 0, Math.PI * 2);
-        context.fill();
+        const gray = light ? point.gray : Math.round(point.gray + (235 - point.gray) * point.amount * .58);
+        context.globalAlpha = point.opacity * (1 - point.amount * .34);
+        context.fillStyle = shades[gray];
+        const grain = cell * (1.12 - point.amount * .55) * scale;
+        context.fillRect(x - grain / 2, y - grain / 2, grain, grain);
       }
       context.globalAlpha = 1;
+      stage.classList.toggle('particles-ready', settling || pointer.active);
       if (settling) request();
     }
 
     function initialize() {
-      const resolution = stage.clientWidth < 480 ? 150 : 182;
+      resolution = stage.clientWidth < 480 ? 205 : 260;
       sample.width = sample.height = resolution;
-      source.drawImage(image, 0, 0, resolution, resolution);
+      const fit = resolution / Math.max(image.naturalWidth, image.naturalHeight);
+      const imageWidth = image.naturalWidth * fit;
+      const imageHeight = image.naturalHeight * fit;
+      source.drawImage(image, (resolution - imageWidth) / 2, (resolution - imageHeight) / 2, imageWidth, imageHeight);
       const pixels = source.getImageData(0, 0, resolution, resolution).data;
       for (let y = 0; y < resolution; y++) {
         for (let x = 0; x < resolution; x++) {
           const i = (y * resolution + x) * 4;
-          if (pixels[i + 3] < 100) continue;
-          const gray = Math.round(78 + pixels[i] * .69);
+          if (pixels[i + 3] < 38) continue;
+          const px = (x + .5) / resolution - .5;
+          const py = (y + .5) / resolution - .5;
+          const angle = Math.random() * Math.PI * 2;
+          const spread = .28 + Math.random() * .5;
           points.push({
-            x: x / resolution - .5,
-            y: y / resolution - .5,
-            vx: (Math.random() - .5) * .5,
-            vy: (Math.random() - .5) * .52,
-            vz: (Math.random() - .54) * 1.4,
+            x: px,
+            y: py,
+            vx: Math.cos(angle) * spread + px * .32,
+            vy: Math.sin(angle) * spread + py * .32,
+            vz: (Math.random() - .5) * .85,
             amount: 0,
-            ink: 'rgb('+Math.round(gray*.38)+' '+Math.round(gray*.38)+' '+Math.round(gray*.38)+')',
-            color: 'rgb('+gray+' '+gray+' '+gray+')'
+            opacity: pixels[i + 3] / 255,
+            gray: pixels[i]
           });
         }
       }
@@ -90,9 +102,10 @@
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         if (visible) request();
+        else pointer.active = false;
       }).observe(stage);
       function trackPointer(event) {
-        const bounds = stage.getBoundingClientRect();
+        const bounds = canvas.getBoundingClientRect();
         pointer.x = event.clientX - bounds.left;
         pointer.y = event.clientY - bounds.top;
         pointer.active = true;

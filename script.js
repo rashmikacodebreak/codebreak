@@ -16,7 +16,7 @@ const session = () => sessionStorage;
 
 function setTheme(value) {
   root.dataset.theme = value;
-  theme.setAttribute('aria-label', value === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  theme.setAttribute('aria-checked', String(value === 'dark'));
 }
 setTheme(readPreference('cb-theme', local) === 'light' ? 'light' : 'dark');
 theme.addEventListener('click', () => {
