@@ -661,3 +661,141 @@ header nav a:not(.venture-link):is(:hover, [aria-current]) {
   }
   .entertainment .button.outline { background: #111; }
 }
+
+/* Floating liquid glass */
+:root {
+  --lens: rgb(184 241 72 / 15%);
+  --rim: rgb(255 255 255 / 34%);
+  --glass-bar: rgb(13 14 15 / 68%);
+  --glass-fill: rgb(26 27 29 / 57%);
+}
+:root[data-theme="light"] {
+  --lens: rgb(176 223 70 / 26%);
+  --rim: rgb(255 255 255 / 92%);
+  --glass-bar: rgb(249 250 247 / 72%);
+  --glass-fill: rgb(255 255 255 / 55%);
+}
+header {
+  top: 12px;
+  margin: 12px auto 0;
+  width: min(calc(100% - 40px), 1352px);
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  box-shadow: 0 12px 36px var(--glass-shadow), 0 2px 6px var(--glass-shadow);
+}
+header::before {
+  border-radius: inherit;
+  box-shadow: inset 0 1px 1px var(--rim), inset 0 -1px 2px var(--glass-edge), inset 2px 0 6px var(--glass-shine);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  header::before {
+    background: linear-gradient(155deg, var(--glass-edge), transparent 19% 73%, var(--glass-shine)), var(--glass-bar);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    backdrop-filter: blur(24px) saturate(175%);
+  }
+}
+header .header { width: 100%; min-height: 68px; padding: 8px 12px 8px 24px; gap: 10px; }
+header .controls button { border-radius: 50%; padding: 0; }
+header .controls svg { display: block; margin: auto; }
+header nav { gap: 2px; }
+header #nav a {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 clamp(8px, .95vw, 16px);
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+  background: transparent;
+  box-shadow: none;
+  transition: color .18s;
+}
+header #nav a:is(.venture-link, [aria-current], :hover, :focus-visible) { color: var(--accent-text); }
+header #nav a[aria-current] { background: var(--lens); }
+@media (min-width: 1081px) {
+  header nav { position: relative; isolation: isolate; }
+  header #nav.lens-ready a[aria-current] { background: transparent; }
+  #nav.lens-ready::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--lens-width);
+    transform: translateX(var(--lens-x));
+    border-radius: 999px;
+    background: linear-gradient(155deg, var(--glass-edge), transparent 48%, var(--glass-shine)), var(--lens);
+    box-shadow: inset 0 1px 1px var(--rim), inset 0 -1px 1px var(--glass-edge), 0 3px 9px var(--glass-shadow);
+  }
+}
+@media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) #nav.lens-ready::before {
+    transition: transform .42s cubic-bezier(.22,.86,.28,1.07), width .34s cubic-bezier(.22,.86,.28,1.07);
+  }
+}
+@media (min-width: 1081px) and (max-width: 1200px) {
+  header #nav a { font-size: .85rem; padding-inline: 7px; }
+}
+@media (max-width: 1080px) {
+  header { width: calc(100% - 24px); top: 8px; margin-top: 8px; }
+  header .header { padding: 6px 8px 6px 16px; min-height: 58px; }
+  header nav.open {
+    top: calc(100% + 8px);
+    display: grid;
+    padding: 9px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 26px;
+    max-height: calc(100dvh - 90px);
+    box-shadow: inset 0 1px var(--rim), 0 14px 32px var(--glass-shadow);
+  }
+  header #nav a { padding-inline: 16px; min-height: 44px; }
+  header #nav a:is(:hover,:focus-visible) { background: var(--lens); }
+  html:not(.js) header { position: relative; border-radius: 26px; }
+}
+@media (max-width: 365px) {
+  header .header .brand { font-size: .8rem; gap: 5px; }
+  header .controls { gap: 3px; }
+  header .header { padding-left: 10px; gap: 3px; }
+}
+.service-detail { margin-block: 16px; padding: clamp(18px, 3vw, 38px); scroll-margin-top: 100px; }
+.foot { margin-block: 28px; padding: clamp(20px, 3vw, 40px); }
+.medal, .service-detail, .foot, .tee-shop .tee-card, .tee-shop .tee-cart,
+.client-card, .info-grid article, .team-profile, .contact form, .mock {
+  border: 1px solid var(--glass-edge);
+  border-radius: 24px;
+  background: linear-gradient(145deg, var(--glass-shine), transparent 42% 76%, var(--glass-shine)), var(--panel);
+  box-shadow: inset 0 1px 1px var(--glass-edge), 0 9px 28px var(--glass-shadow);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .medal, .service-detail, .foot, .tee-shop .tee-card, .tee-shop .tee-cart,
+  .client-card, .info-grid article, .team-profile, .contact form, .mock {
+    background-color: var(--glass-fill);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    backdrop-filter: blur(14px) saturate(135%);
+  }
+}
+.medal-feature, .medal:is(:hover,:focus-visible), .client-card:hover { border-color: var(--accent-edge); }
+.button, .tee-shop .tee-sizes span { border-radius: 999px; }
+.button:not(.outline), .hero .button:not(.outline), .entertainment .button:not(.outline), .tee-shop .button:not(.outline) {
+  background-image: linear-gradient(170deg, #ffffff59, transparent 52%, #5175001c);
+  box-shadow: inset 0 1px 2px #ffffffad, inset 0 -1px 2px #28390045, 0 5px 16px var(--glass-shadow);
+}
+.contact :is(input,select,textarea) {
+  border-radius: 15px;
+  border-color: var(--glass-edge);
+  background: var(--glass-fill);
+  box-shadow: inset 0 2px 5px var(--glass-shadow);
+}
+.contact option { background: var(--panel); }
+.tee-shop .tee-form { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.film-frame { box-shadow: inset 0 1px 2px #ffffff52, inset 0 -1px 1px #ffffff20; }
+@media (prefers-reduced-transparency: reduce) {
+  header::before, .medal, .service-detail, .foot, .tee-shop .tee-card, .tee-shop .tee-cart,
+  .client-card, .info-grid article, .team-profile, .contact form, .mock, .contact :is(input,select,textarea) {
+    background: var(--panel);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
