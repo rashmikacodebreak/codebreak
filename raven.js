@@ -38,7 +38,7 @@
         return;
       }
       const size = Math.min(stage.clientWidth, stage.clientHeight) * .72;
-      const radius = size * .67;
+      const radius = size * .36;
       const cell = size / resolution;
       const light = document.documentElement.dataset.theme === 'light';
       if (!pointer.active && !stage.classList.contains('particles-ready')) return;
@@ -84,12 +84,12 @@
           const px = (x + .5) / resolution - .5;
           const py = (y + .5) / resolution - .5;
           const angle = Math.random() * Math.PI * 2;
-          const spread = .28 + Math.random() * .5;
+          const spread = .18 + Math.random() * .29;
           points.push({
             x: px,
             y: py,
-            vx: Math.cos(angle) * spread + px * .32,
-            vy: Math.sin(angle) * spread + py * .32,
+            vx: Math.cos(angle) * spread + px * .22,
+            vy: Math.sin(angle) * spread + py * .22,
             vz: (Math.random() - .5) * .85,
             amount: 0,
             opacity: pixels[i + 3] / 255,
