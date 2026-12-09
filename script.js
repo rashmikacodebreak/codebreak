@@ -329,3 +329,103 @@ if (form) {
     location.href = 'https://wa.me/94742651023?text=' + message;
   });
 }
+
+// Reflect the pointer on the glass without intercepting taps or scrolling.
+(() => {
+  const bar = document.querySelector('header');
+  if (!bar) return;
+  const opaque = matchMedia('(prefers-reduced-transparency: reduce)');
+  const surfaces = 'header, nav.open, .controls button, .button, .carousel-controls, .medal, .service-detail, .foot, .tee-card, .tee-cart, .client-card, .info-grid article, .team-profile, .contact form, .mock';
+  let lit = [], frame = 0, point;
+  function clear(el) {
+    for (const name of ['--gx','--gy','--gleam']) el.style.removeProperty(name);
+  }
+  function reset() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    lit.forEach(clear);
+    lit = [];
+  }
+  function paint() {
+    frame = 0;
+    const { x, y } = point;
+    const target = document.elementFromPoint(x, y);
+    const surface = target?.closest(surfaces);
+    const next = surface ? [surface] : [];
+    if (surface && surface !== bar && bar.contains(surface) && !surface.closest('nav.open')) next.push(bar);
+    const boxes = next.map(el => el.getBoundingClientRect());
+    lit.filter(el => !next.includes(el)).forEach(clear);
+    next.forEach((el, i) => {
+      const box = boxes[i];
+      if (!box.width || !box.height) return;
+      el.style.setProperty('--gx', (100 * (x - box.left) / box.width).toFixed(2) + '%');
+      el.style.setProperty('--gy', (100 * (y - box.top) / box.height).toFixed(2) + '%');
+      el.style.setProperty('--gleam', '.28');
+    });
+    lit = next;
+  }
+  function track(event) {
+    if (motionPaused() || opaque.matches) return reset();
+    point = { x: event.clientX, y: event.clientY };
+    if (!frame) frame = requestAnimationFrame(paint);
+  }
+  for (const type of ['pointermove','pointerdown']) document.addEventListener(type, track, { passive: true });
+  document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') reset(); });
+  document.addEventListener('pointercancel', reset);
+  document.documentElement.addEventListener('pointerleave', reset);
+  window.addEventListener('blur', reset);
+  window.addEventListener('scroll', reset, { passive: true });
+  reducedMotion.addEventListener('change', reset);
+  opaque.addEventListener('change', reset);
+
+  // A displacement texture bends the actual backdrop near the capsule edge.
+  // Engines without SVG backdrop filters retain the clear CSS lens.
+  if (!window.ResizeObserver || !CSS.supports('backdrop-filter', 'url("#cb-refraction")') ||
+      !window.chrome || opaque.matches) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  function make(tag, attrs) {
+    const el = document.createElementNS(ns, tag);
+    for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+    return el;
+  }
+  const svg = make('svg', { width: 0, height: 0, 'aria-hidden': 'true' });
+  svg.style.position = 'absolute';
+  const filter = make('filter', { id: 'cb-refraction', x: '0%', y: '0%', width: '100%', height: '100%', 'color-interpolation-filters': 'sRGB' });
+  const map = make('feImage', { width: '100%', height: '100%', preserveAspectRatio: 'none', result: 'map' });
+  filter.append(map, make('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: 26, xChannelSelector: 'R', yChannelSelector: 'G' }));
+  svg.append(filter);
+  document.body.append(svg);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  let pending;
+  function rebuild() {
+    const w = bar.clientWidth, h = bar.clientHeight;
+    if (!w || !h || h > 120 || (canvas.width === w && canvas.height === h)) return;
+    canvas.width = w;
+    canvas.height = h;
+    const pixels = ctx.createImageData(w, h);
+    const r = h / 2;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const dx = x + .5 - Math.max(r, Math.min(w - r, x + .5));
+        const dy = y + .5 - r;
+        const distance = Math.hypot(dx, dy);
+        const depth = Math.max(0, Math.min(1, (r - distance) / 15));
+        const bend = Math.sin(Math.PI * depth) * (1 - depth) * 155 / (distance || 1);
+        const i = (y * w + x) * 4;
+        pixels.data[i] = 128 - dx * bend;
+        pixels.data[i + 1] = 128 - dy * bend;
+        pixels.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+    map.setAttribute('href', canvas.toDataURL());
+    bar.classList.add('refractive');
+  }
+  new ResizeObserver(() => {
+    clearTimeout(pending);
+    pending = setTimeout(rebuild, 90);
+  }).observe(bar);
+  rebuild();
+})();
