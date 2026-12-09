@@ -579,19 +579,15 @@ nav .venture-link:hover, nav .venture-link:focus-visible {
 
 /* Frosted navigation and supporting surfaces */
 :root {
-  --glass-bar: rgb(10 10 12 / 78%);
-  --glass-menu: rgb(12 12 14 / 92%);
-  --glass-fill: rgb(25 25 28 / 68%);
-  --glass-edge: rgb(255 255 255 / 16%);
-  --glass-shine: rgb(255 255 255 / 8%);
-  --glass-shadow: rgb(0 0 0 / 19%);
+  --glass-menu: rgb(22 25 29 / 36%);
+  --glass-edge: rgb(255 255 255 / 25%);
+  --glass-shine: rgb(255 255 255 / 13%);
+  --glass-shadow: rgb(0 0 0 / 13%);
 }
 :root[data-theme="light"] {
-  --glass-bar: rgb(250 250 248 / 80%);
-  --glass-menu: rgb(250 250 248 / 94%);
-  --glass-fill: rgb(255 255 255 / 62%);
+  --glass-menu: rgb(255 255 255 / 44%);
   --glass-edge: rgb(18 22 14 / 15%);
-  --glass-shine: rgb(255 255 255 / 78%);
+  --glass-shine: rgb(255 255 255 / 62%);
   --glass-shadow: rgb(18 22 14 / 6%);
 }
 header {
@@ -637,9 +633,9 @@ header nav a:not(.venture-link):is(:hover, [aria-current]) {
   }
   @media (max-width: 1080px) {
     header nav {
-      background: var(--glass-menu);
-      -webkit-backdrop-filter: blur(20px);
-      backdrop-filter: blur(20px);
+      background: linear-gradient(140deg, var(--glass-shine), transparent 45%), var(--glass-menu);
+      -webkit-backdrop-filter: var(--glass-filter) blur(12px);
+      backdrop-filter: var(--glass-filter) blur(12px);
       border-color: var(--glass-edge);
       box-shadow: 0 16px 28px var(--glass-shadow);
     }
@@ -651,7 +647,7 @@ header nav a:not(.venture-link):is(:hover, [aria-current]) {
     backdrop-filter: blur(12px);
   }
 }
-.entertainment .button.outline { background: rgb(15 15 17 / 85%); }
+.entertainment .button.outline { background: linear-gradient(145deg, #ffffff33, #ffffff09), rgb(15 15 17 / 25%); }
 @media (prefers-reduced-transparency: reduce) {
   header::before, header nav, .controls button, .button.outline,
   .carousel-controls, .client-card, .info-grid article, .team-profile, form {
@@ -664,16 +660,18 @@ header nav a:not(.venture-link):is(:hover, [aria-current]) {
 
 /* Floating liquid glass */
 :root {
-  --lens: rgb(184 241 72 / 15%);
-  --rim: rgb(255 255 255 / 34%);
-  --glass-bar: rgb(13 14 15 / 68%);
-  --glass-fill: rgb(26 27 29 / 57%);
+  --glass-bar: rgb(230 242 255 / 6%);
+  --glass-fill: rgb(220 236 255 / 5%);
+  --glass-filter: blur(19px) saturate(185%) brightness(.66);
+  --lens: rgb(184 241 72 / 12%);
+  --rim: rgb(255 255 255 / 68%);
 }
 :root[data-theme="light"] {
-  --lens: rgb(176 223 70 / 26%);
+  --glass-bar: rgb(255 255 255 / 32%);
+  --glass-fill: rgb(255 255 255 / 26%);
+  --glass-filter: blur(19px) saturate(165%) brightness(1.18);
+  --lens: rgb(176 223 70 / 32%);
   --rim: rgb(255 255 255 / 92%);
-  --glass-bar: rgb(249 250 247 / 72%);
-  --glass-fill: rgb(255 255 255 / 55%);
 }
 header {
   top: 12px;
@@ -685,13 +683,16 @@ header {
 }
 header::before {
   border-radius: inherit;
-  box-shadow: inset 0 1px 1px var(--rim), inset 0 -1px 2px var(--glass-edge), inset 2px 0 6px var(--glass-shine);
+  box-shadow: inset 0 1px 1px var(--rim), inset 0 -1px 1px var(--glass-edge), inset 5px 0 8px -3px var(--glass-edge), inset -5px 0 8px -3px var(--glass-edge), inset 0 0 12px var(--glass-shine);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   header::before {
-    background: linear-gradient(155deg, var(--glass-edge), transparent 19% 73%, var(--glass-shine)), var(--glass-bar);
-    -webkit-backdrop-filter: blur(24px) saturate(175%);
-    backdrop-filter: blur(24px) saturate(175%);
+    background: radial-gradient(ellipse 48% 75% at 24% -25%, var(--glass-edge), transparent),
+      radial-gradient(ellipse 46% 65% at 77% 115%, var(--glass-shine), transparent),
+      linear-gradient(118deg, var(--glass-edge), transparent 12% 43%, var(--glass-shine) 51%, transparent 61% 89%, var(--glass-edge)),
+      var(--glass-bar);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
   }
 }
 header .header { width: 100%; min-height: 68px; padding: 8px 12px 8px 24px; gap: 10px; }
@@ -726,7 +727,7 @@ header #nav a[aria-current] { background: var(--lens); }
     width: var(--lens-width);
     transform: translateX(var(--lens-x));
     border-radius: 999px;
-    background: linear-gradient(155deg, var(--glass-edge), transparent 48%, var(--glass-shine)), var(--lens);
+    background: linear-gradient(165deg, var(--rim) -28%, transparent 43%, var(--glass-shine) 88%, var(--glass-edge)), var(--lens);
     box-shadow: inset 0 1px 1px var(--rim), inset 0 -1px 1px var(--glass-edge), 0 3px 9px var(--glass-shadow);
   }
 }
@@ -766,7 +767,7 @@ header #nav a[aria-current] { background: var(--lens); }
   border: 1px solid var(--glass-edge);
   border-radius: 24px;
   background: linear-gradient(145deg, var(--glass-shine), transparent 42% 76%, var(--glass-shine)), var(--panel);
-  box-shadow: inset 0 1px 1px var(--glass-edge), 0 9px 28px var(--glass-shadow);
+  box-shadow: inset 0 1px 1px var(--rim), inset 0 -1px 1px var(--glass-shine), inset 0 0 16px -5px var(--glass-shine), 0 9px 28px var(--glass-shadow);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .medal, .service-detail, .foot, .tee-shop .tee-card, .tee-shop .tee-cart,
@@ -798,4 +799,15 @@ header #nav a[aria-current] { background: var(--lens); }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* Reflected colour remains visible even against the plain page background. */
+@media (prefers-reduced-transparency: no-preference) {
+  body {
+    background-image: radial-gradient(ellipse 36vw 150px at 76% 0, rgb(178 235 66 / 10%), transparent),
+      radial-gradient(ellipse 32vw 170px at 15% 0, rgb(159 196 229 / 12%), transparent);
+    background-repeat: no-repeat;
+  }
+  header #nav a, header .brand { text-shadow: 0 1px 4px rgb(0 0 0 / 55%); }
+  [data-theme="light"] header #nav a, [data-theme="light"] header .brand { text-shadow: 0 1px 4px #fff; }
 }
