@@ -323,7 +323,7 @@ if (form) {
     const subject = 'CODEBREAK enquiry: ' + selection.selectedOptions[0].textContent;
     const message = encodeURIComponent(brief);
     if (event.submitter?.value === 'email') {
-      location.href = 'mailto:codebreakofficial1@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + message;
+      location.href = 'mailto:codebreakofficial@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + message;
       return;
     }
     location.href = 'https://wa.me/94742651023?text=' + message;
