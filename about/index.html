@@ -15,7 +15,12 @@
   <link rel="preload" as="image" type="image/webp" media="(max-width: 680px)" href="/assets/lakmal-jayasankha-mobile.webp">
   <link rel="preload" as="image" type="image/webp" media="(max-width: 680px)" href="/assets/anuk-de-silva-mobile.webp">
   <style>
-    .team-profile > picture { display: contents; }
+    .team-profile > picture { display: block; min-width: 0; }
+    .team-profile > picture > img { display: block; }
+    @media (width > 680px) {
+      .team-profile > picture { grid-area: 1 / 1; }
+      .team-profile > .team-profile-copy { grid-area: 1 / 2; }
+    }
     @media (max-width: 680px) {
       .team-profiles .team-profile {
         grid-template-columns: minmax(0, 1fr);
