@@ -13,7 +13,7 @@ function savePreference(key, value, storage) {
 }
 const local = () => localStorage;
 const session = () => sessionStorage;
-/* Friday — local, preset FAQ replies */
+/* CB-ONE — local, preset FAQ replies */
 ;(() => {
   const topics = [
     ["What services do you offer?", "We help brands build their presence, reach their audience and bring their ideas to life.\n\n• Website Development\n• PR & Branding Strategy\n• Digital Media Marketing\n• Graphic Designing\n• Event Management\n• Photography & Videography", "Explore Our Services", "/services/"],
@@ -28,7 +28,7 @@ const session = () => sessionStorage;
     ["How can I contact your team?", "Have something specific in mind? Let's talk directly.\n\nWhatsApp  +94 74 265 1023\nEmail  codebreakofficial@gmail.com\nInstagram  @codebreak.hq", "Chat on WhatsApp"]
   ];
   const host = document.createElement('aside');
-  host.id = 'friday';
+  host.id = 'cb-one';
   const ui = host.attachShadow({mode:'open'});
   ui.innerHTML = `
     <style>
@@ -60,11 +60,11 @@ const session = () => sessionStorage;
       @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
     </style>
     <button id="hint" hidden>Need a hand? Let's talk.</button>
-    <button id="toggle" aria-label="Friday quick chat" aria-expanded="false" aria-controls="panel">
+    <button id="toggle" aria-label="CB-ONE quick chat" aria-expanded="false" aria-controls="panel">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 4z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>
     </button>
-    <section hidden id="panel" role="dialog" aria-label="Friday quick chat">
-      <header><span>F</span><div><strong>Friday</strong> · CODEBREAK Assistant<small>Available anytime</small></div><button id="close" aria-label="Close chat">×</button></header>
+    <section hidden id="panel" role="dialog" aria-label="CB-ONE quick chat">
+      <header><span style="font-size:15px;flex-shrink:0">CB</span><div><strong>CB-ONE</strong> · CODEBREAK Assistant<small>Available anytime</small></div><button id="close" aria-label="Close chat">×</button></header>
       <main aria-live="polite"></main>
     </section>`;
   document.body.append(host);
@@ -118,7 +118,7 @@ const session = () => sessionStorage;
   }
   function openChat() {
     hint.hidden = true;
-    savePreference('friday-seen','1',session);
+    savePreference('cb-one-seen','1',session);
     panel.hidden = false;
     toggle.setAttribute('aria-expanded','true');
     get('#close').focus({preventScroll:true});
@@ -129,8 +129,8 @@ const session = () => sessionStorage;
   get('#close').onclick = closeChat;
   ui.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closeChat(); });
   setTimeout(() => {
-    if (!panel.hidden || readPreference('friday-seen',session)) return;
-    savePreference('friday-seen','1',session);
+    if (!panel.hidden || readPreference('cb-one-seen',session)) return;
+    savePreference('cb-one-seen','1',session);
     hint.hidden = false;
     setTimeout(() => { hint.hidden = true; }, 6500);
   }, 4200);
