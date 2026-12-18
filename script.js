@@ -13,6 +13,129 @@ function savePreference(key, value, storage) {
 }
 const local = () => localStorage;
 const session = () => sessionStorage;
+/* Friday — local, preset FAQ replies */
+;(() => {
+  const topics = [
+    ["What services do you offer?", "We help brands build their presence, reach their audience and bring their ideas to life.\n\n• Website Development\n• PR & Branding Strategy\n• Digital Media Marketing\n• Graphic Designing\n• Event Management\n• Photography & Videography", "Explore Our Services", "/services/"],
+    ["How much do your services cost?", "Every project is different, and so is the pricing. We customise our quotations based on your requirements, project scope and timeline.\n\nTell us what you have in mind, and we'll prepare a personalised quotation.", "Request a Quote"],
+    ["How can I get a website built?", "Getting started is simple. Share your business details, the features you need and any design inspiration you have.\n\nWe'll guide you through planning, designing, development and launch.", "Start My Website"],
+    ["How long does a project take?", "Project timelines depend on the complexity and requirements. A simple design may take a few days, while a complete website or marketing campaign may take several weeks.\n\nWe'll confirm your timeline before getting started.", "Discuss My Project"],
+    ["Can you manage my social media?", "Absolutely! We can help with content creation, social media strategies, campaign planning, paid advertising and creative direction.\n\nYou focus on running your business. We'll help you get noticed.", "Grow My Brand"],
+    ["Do you organise events?", "Yes! Through CODEBREAK Entertainment, we help bring events to life through creative concepts, planning, promotions, production coordination and execution.\n\nFrom corporate gatherings to entertainment experiences, let's make yours memorable.", "Plan an Event"],
+    ["Can I see your previous work?", "Of course! Explore the brands we've worked with and discover how we've helped businesses bring their ideas to life.\n\nOur work speaks for itself.", "View Our Clients", "/clients/"],
+    ["Do you work with international clients?", "Yes! Although we're based in Sri Lanka, we welcome projects from around the world.\n\nWe can collaborate remotely throughout the entire creative and development process.", "Let's Collaborate"],
+    ["Can I hire you for a single project?", "Definitely! Whether you need a single flyer, a promotional video, a complete website or ongoing marketing support, we're happy to discuss your requirements.\n\nBig or small, every project deserves our attention.", "Get Started"],
+    ["How can I contact your team?", "Have something specific in mind? Let's talk directly.\n\nWhatsApp  +94 74 265 1023\nEmail  codebreakofficial@gmail.com\nInstagram  @codebreak.hq", "Chat on WhatsApp"]
+  ];
+  const host = document.createElement('aside');
+  host.id = 'friday';
+  const ui = host.attachShadow({mode:'open'});
+  ui.innerHTML = `
+    <style>
+      :host{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:24;font:500 14px/1.45 "Space Grotesk",Arial,sans-serif;color:var(--ink);--lime:#bafa53}
+      *{box-sizing:border-box}
+      [hidden]{display:none!important}
+      section,#hint{background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(24px) saturate(150%);border:1px solid var(--line);box-shadow:inset 0 1px #fff4,0 14px 54px #0003;animation:enter .2s ease-out}
+      section{position:absolute;bottom:66px;right:0;width:min(378px,100vw - 32px);height:min(575px,100dvh - 108px - env(safe-area-inset-bottom));border-radius:24px;display:flex;flex-direction:column;overflow:hidden}
+      header{display:flex;align-items:center;gap:11px;padding:16px;border-bottom:1px solid var(--line)}
+      strong{font-size:18px} small{display:block;color:var(--muted);font-size:12px}
+      small:before{content:"";display:inline-block;background:#71bf31;width:7px;height:7px;border-radius:50%;margin-right:6px}
+      button,a{cursor:pointer;color:inherit;font:inherit;text-decoration:none;text-align:left;border:1px solid var(--line);border-radius:17px;padding:10px 13px;background:var(--panel);transition:background .16s}
+      button:hover,a:hover{background:var(--ink);color:var(--bg)}
+      :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+      #toggle,header span,#close{display:grid;place-items:center;border-radius:50%;width:40px;height:40px;padding:0;font-size:22px}
+      #close{margin-left:auto}
+      #toggle,.primary,header span{background:var(--lime);color:#101507;border:none;font-weight:700}
+      #toggle{width:54px;height:54px;box-shadow:0 5px 22px #0003,inset 0 2px #fff8}
+      #toggle:hover,.primary:hover{background:#d4ff93}
+      #hint{position:absolute;right:64px;bottom:5px;white-space:nowrap}
+      main{overflow:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;scrollbar-width:thin}
+      main>*{flex:none;max-width:100%}
+      p{white-space:pre-line;margin:0;padding:13px;background:var(--bg);border-radius:4px 18px 18px;overflow-wrap:anywhere}
+      .mine{align-self:flex-end;border-radius:18px 4px 18px 18px;background:var(--ink);color:var(--bg)}
+      .typing{animation:pulse .4s infinite alternate}
+      @keyframes pulse{to{opacity:.4}}
+      @keyframes enter{from{opacity:0;transform:translateY(8px)}}
+      @media(max-height:490px){section{bottom:0;height:calc(100dvh - 32px);z-index:1}#toggle[aria-expanded=true]{visibility:hidden}}
+      @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    </style>
+    <button id="hint" hidden>Need a hand? Let's talk.</button>
+    <button id="toggle" aria-label="Friday quick chat" aria-expanded="false" aria-controls="panel">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 4z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>
+    </button>
+    <section hidden id="panel" role="dialog" aria-label="Friday quick chat">
+      <header><span>F</span><div><strong>Friday</strong> · CODEBREAK Assistant<small>Available anytime</small></div><button id="close" aria-label="Close chat">×</button></header>
+      <main aria-live="polite"></main>
+    </section>`;
+  document.body.append(host);
+  const get = selector => ui.querySelector(selector);
+  const panel = get('section'), feed = get('main'), toggle = get('#toggle'), hint = get('#hint');
+  function add(label, action, style = '') {
+    const el = document.createElement(!action ? 'p' : typeof action === 'string' ? 'a' : 'button');
+    el.textContent = label;
+    el.className = style;
+    if (el.tagName === 'A') {
+      el.href = action;
+      if (action.startsWith('https:')) { el.target = '_blank'; el.rel = 'noopener'; }
+    } else if (action) el.onclick = action;
+    feed.append(el);
+    return el;
+  }
+  function show(message, style) {
+    feed.replaceChildren();
+    const first = add(message, null, style);
+    first.tabIndex = -1;
+    if (!panel.hidden) first.focus({preventScroll:true});
+    feed.scrollTop = 0;
+  }
+  function questions() {
+    show("Hey there! 👋\nWelcome to CODEBREAK Creatives. Got something in mind? Pick a question below and let's get started.");
+    topics.forEach(([question, answer, cta, path], i) => add(question, () => {
+      show(question, 'mine');
+      const dots = add('•••', null, 'typing');
+      const message = i === 2 ? "I'm interested in getting a website developed for my business. Could you please share more details about your packages and pricing?" : question;
+      const whatsapp = 'https://wa.me/94742651023?text=' + encodeURIComponent('Hi CODEBREAK! ' + message);
+      setTimeout(() => {
+        dots.remove();
+        add(answer);
+        add(cta, path || whatsapp, 'primary');
+        if (i === 9) add('Send an Email', 'mailto:codebreakofficial@gmail.com');
+        add('Did that answer your question?');
+        add('Yes, thanks!', () => {
+          show("You're welcome! We're here whenever you need us.");
+          add('Ask another question', questions);
+          add('Close chat', closeChat);
+        });
+        add('Ask another question', questions);
+        add('Talk to a human ↗', whatsapp);
+      }, reducedMotion.matches ? 0 : 450);
+    }));
+  }
+  function closeChat() {
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded','false');
+    toggle.focus({preventScroll:true});
+  }
+  function openChat() {
+    hint.hidden = true;
+    savePreference('friday-seen','1',session);
+    panel.hidden = false;
+    toggle.setAttribute('aria-expanded','true');
+    get('#close').focus({preventScroll:true});
+  }
+  questions();
+  toggle.onclick = () => panel.hidden ? openChat() : closeChat();
+  hint.onclick = openChat;
+  get('#close').onclick = closeChat;
+  ui.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closeChat(); });
+  setTimeout(() => {
+    if (!panel.hidden || readPreference('friday-seen',session)) return;
+    savePreference('friday-seen','1',session);
+    hint.hidden = false;
+    setTimeout(() => { hint.hidden = true; }, 6500);
+  }, 4200);
+})();
+
 
 function setTheme(value) {
   root.dataset.theme = value;
