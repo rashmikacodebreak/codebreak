@@ -29,11 +29,31 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      # Temporary launch gate. Remove this step and restore artifact path '.' to launch.
+      - name: Prepare launch-only site
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          template = Path(".github/launch.html").read_text()
+          output = Path("_site")
+          output.mkdir()
+          for source in Path(".").rglob("*.html"):
+              if any(part.startswith(".") or part == "_site" for part in source.parts):
+                  continue
+              destination = output / source
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              destination.write_text(template)
+          (output / "404.html").write_text(template)
+          (output / ".nojekyll").touch()
+          if Path("CNAME").exists():
+              shutil.copyfile("CNAME", output / "CNAME")
+          PY
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          # Publish only launch screens; original website stays in source control.
+          path: '_site'
   deploy:
     needs: package
     runs-on: ubuntu-latest
