@@ -11,12 +11,53 @@
 html,body{margin:0;min-height:100%;background:#080808;color:#fafafa}
 body{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;font-family:Arial,Helvetica,sans-serif}
 main{text-align:center;max-width:100%}
-h1{margin:0;font-size:clamp(32px,9vw,112px);font-weight:600;line-height:1.2;letter-spacing:-.04em;white-space:nowrap}
-.loading{width:64px;height:2px;margin:28px auto 0;overflow:hidden;background:#292929;border-radius:2px}
-.loading::after{content:"";display:block;width:50%;height:100%;background:#fafafa;animation:loading 1.8s ease-in-out infinite}
-@keyframes loading{0%,100%{transform:translateX(-100%)}50%{transform:translateX(200%)}}
-@media(prefers-reduced-motion:reduce){.loading::after{animation:none;transform:translateX(50%)}}
+h1{margin:clamp(36px,7vh,64px) 0 0;font-size:clamp(30px,6vw,64px);font-weight:500;line-height:1.2;letter-spacing:-.04em;white-space:nowrap}
+.eyes{display:flex;align-items:center;justify-content:center;gap:clamp(40px,10vw,112px)}
+.eye{position:relative;width:clamp(76px,18vw,142px);height:clamp(44px,10vw,78px);overflow:hidden;border-radius:70% 70% 48% 48% / 90% 90% 40% 40%;background:#f5f4f1;border:2px solid #bdbbb8;box-shadow:0 0 25px #ffffff12;animation:blink 6.8s infinite;transform-origin:center}
+.pupil{position:absolute;left:50%;top:42%;width:40%;aspect-ratio:1;border-radius:50%;background:#141418;transform:translate(calc(-50% + var(--x,0px)),calc(-50% + var(--y,0px)));transition:transform .16s ease-out}
+.pupil::before,.pupil::after{content:"";position:absolute;border-radius:50%;background:#fff}
+.pupil::before{width:12%;height:12%;top:23%;right:25%}
+.pupil::after{width:6%;height:6%;top:38%;right:42%}
+.eyes:not([data-tracking]) .pupil{animation:watch 9s ease-in-out infinite}
+@keyframes blink{0%,43%,46%,100%{transform:scaleY(1)}44.5%{transform:scaleY(.06)}}
+@keyframes watch{0%,18%,100%{transform:translate(-50%,-50%)}30%,44%{transform:translate(-78%,-48%)}60%,76%{transform:translate(-22%,-48%)}}
+@media(prefers-reduced-motion:reduce){.eye,.eyes:not([data-tracking]) .pupil{animation:none}.pupil{transition:none}}
 </style>
 </head>
-<body><main aria-label="CODEBREAK Creatives launches January 1, 2027"><h1><time datetime="2027-01-01">2027.01.01</time></h1><div class="loading" aria-hidden="true"></div></main></body>
+<body><main aria-label="CODEBREAK Creatives launches January 1, 2027"><div class="eyes" aria-hidden="true"><div class="eye"><div class="pupil"></div></div><div class="eye"><div class="pupil"></div></div></div><h1><time datetime="2027-01-01">2027.01.01</time></h1></main><script>
+(() => {
+  const eyes = document.querySelector('.eyes');
+  const pupils = [...document.querySelectorAll('.pupil')];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let resetTimer;
+  function reset() {
+    clearTimeout(resetTimer);
+    eyes.removeAttribute('data-tracking');
+    pupils.forEach(pupil => {
+      pupil.style.removeProperty('--x');
+      pupil.style.removeProperty('--y');
+    });
+  }
+  function watch(event) {
+    if (reducedMotion.matches) return;
+    clearTimeout(resetTimer);
+    eyes.setAttribute('data-tracking', '');
+    pupils.forEach(pupil => {
+      const box = pupil.parentElement.getBoundingClientRect();
+      const dx = event.clientX - (box.left + box.width / 2);
+      const dy = event.clientY - (box.top + box.height / 2);
+      const distance = Math.hypot(dx, dy);
+      const strength = Math.min(distance / 180, 1);
+      pupil.style.setProperty('--x', (distance ? dx / distance * box.width * .17 * strength : 0) + 'px');
+      pupil.style.setProperty('--y', (distance ? dy / distance * box.height * .13 * strength : 0) + 'px');
+    });
+    resetTimer = setTimeout(reset, 2400);
+  }
+  window.addEventListener('pointermove', watch, { passive: true });
+  window.addEventListener('pointerdown', watch, { passive: true });
+  document.documentElement.addEventListener('pointerleave', reset);
+  window.addEventListener('blur', reset);
+  reducedMotion.addEventListener('change', reset);
+})();
+</script></body>
 </html>
