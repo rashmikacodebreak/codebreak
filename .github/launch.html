@@ -13,17 +13,19 @@ body{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:
 main{text-align:center;max-width:100%}
 h1{margin:clamp(36px,7vh,64px) 0 0;font-size:clamp(30px,6vw,64px);font-weight:500;line-height:1.2;letter-spacing:-.04em;white-space:nowrap}
 .eyes{display:flex;align-items:center;justify-content:center;gap:clamp(40px,10vw,112px)}
-.eye{position:relative;width:clamp(82px,20vw,156px);height:clamp(34px,7.5vw,58px);overflow:hidden;border-radius:75% 22% 72% 25% / 80% 30% 72% 35%;background:radial-gradient(ellipse at 50% 55%,#142019 0%,#0c110e 62%,#080a09 100%);border:1px solid #294333;box-shadow:inset 0 1px 5px #000,0 0 18px #32d45a08;animation:blink 6.8s infinite;transform-origin:center}
-.eye:nth-child(2){border-radius:22% 75% 25% 72% / 30% 80% 35% 72%}
-.pupil{position:absolute;left:50%;top:50%;width:12%;height:84%;border-radius:50%;background:linear-gradient(90deg,#19a63c,#3ee968 45%,#29cc50 70%,#119534);box-shadow:0 0 9px #2ade5540;transform:translate(calc(-50% + var(--x,0px)),calc(-50% + var(--y,0px)));transition:transform .16s ease-out}
-.pupil::before{content:"";position:absolute;left:42%;top:10%;width:16%;height:80%;border-radius:50%;background:#041008}
+.eye{position:relative;width:clamp(88px,23vw,180px);height:clamp(24px,5.5vw,42px);overflow:hidden;clip-path:url(#eye-left);background:#396044;animation:blink 6.8s infinite;transform-origin:center}
+.eye::before{content:"";position:absolute;inset:1px;background:linear-gradient(180deg,#0a100c,#142319);clip-path:url(#eye-left)}
+.eye:nth-child(2),.eye:nth-child(2)::before{clip-path:url(#eye-right)}
+.eye-shapes{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.pupil{position:absolute;left:50%;top:50%;width:7%;height:90%;clip-path:polygon(50% 0,76% 22%,100% 50%,76% 78%,50% 100%,24% 78%,0 50%,24% 22%);background:linear-gradient(90deg,#19ad41,#40ed68 50%,#19ad41);transform:translate(calc(-50% + var(--x,0px)),calc(-50% + var(--y,0px)));transition:transform .16s ease-out}
+.pupil::before{content:"";position:absolute;left:43%;top:12%;width:14%;height:76%;background:#06110a;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .eyes:not([data-tracking]) .pupil{animation:watch 9s ease-in-out infinite}
 @keyframes blink{0%,43%,46%,100%{transform:scaleY(1)}44.5%{transform:scaleY(.06)}}
 @keyframes watch{0%,18%,100%{transform:translate(-50%,-50%)}30%,44%{transform:translate(calc(-50% - 9px),-50%)}60%,76%{transform:translate(calc(-50% + 9px),-50%)}}
 @media(prefers-reduced-motion:reduce){.eye,.eyes:not([data-tracking]) .pupil{animation:none}.pupil{transition:none}}
 </style>
 </head>
-<body><main aria-label="CODEBREAK Creatives launches January 1, 2027"><div class="eyes" aria-hidden="true"><div class="eye"><div class="pupil"></div></div><div class="eye"><div class="pupil"></div></div></div><h1><time datetime="2027-01-01">2027.01.01</time></h1></main><script>
+<body><svg class="eye-shapes" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="eye-left" clipPathUnits="objectBoundingBox"><path d="M0 .15 C.3 0 .72 .02 1 .65 C.72 .98 .2 1 0 .15Z"/></clipPath><clipPath id="eye-right" clipPathUnits="objectBoundingBox"><path d="M1 .15 C.7 0 .28 .02 0 .65 C.28 .98 .8 1 1 .15Z"/></clipPath></defs></svg><main aria-label="CODEBREAK Creatives launches January 1, 2027"><div class="eyes" aria-hidden="true"><div class="eye"><div class="pupil"></div></div><div class="eye"><div class="pupil"></div></div></div><h1><time datetime="2027-01-01">2027.01.01</time></h1></main><script>
 (() => {
   const eyes = document.querySelector('.eyes');
   const pupils = [...document.querySelectorAll('.pupil')];
