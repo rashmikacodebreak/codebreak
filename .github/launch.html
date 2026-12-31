@@ -11,54 +11,8 @@
 html,body{margin:0;min-height:100%;background:#080808;color:#fafafa}
 body{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;font-family:Arial,Helvetica,sans-serif}
 main{text-align:center;max-width:100%}
-h1{margin:clamp(36px,7vh,64px) 0 0;font-size:clamp(30px,6vw,64px);font-weight:500;line-height:1.2;letter-spacing:-.04em;white-space:nowrap}
-.eyes{display:flex;align-items:center;justify-content:center;gap:clamp(40px,10vw,112px)}
-.eye{position:relative;width:clamp(88px,23vw,180px);height:clamp(24px,5.5vw,42px);overflow:hidden;clip-path:url(#eye-left);background:#396044;animation:blink 6.8s infinite;transform-origin:center}
-.eye::before{content:"";position:absolute;inset:1px;background:linear-gradient(180deg,#0a100c,#142319);clip-path:url(#eye-left)}
-.eye:nth-child(2),.eye:nth-child(2)::before{clip-path:url(#eye-right)}
-.eye-shapes{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
-.pupil{position:absolute;left:50%;top:50%;width:7%;height:90%;clip-path:polygon(50% 0,76% 22%,100% 50%,76% 78%,50% 100%,24% 78%,0 50%,24% 22%);background:linear-gradient(90deg,#19ad41,#40ed68 50%,#19ad41);transform:translate(calc(-50% + var(--x,0px)),calc(-50% + var(--y,0px)));transition:transform .16s ease-out}
-.pupil::before{content:"";position:absolute;left:43%;top:12%;width:14%;height:76%;background:#06110a;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.eyes:not([data-tracking]) .pupil{animation:watch 9s ease-in-out infinite}
-@keyframes blink{0%,43%,46%,100%{transform:scaleY(1)}44.5%{transform:scaleY(.06)}}
-@keyframes watch{0%,18%,100%{transform:translate(-50%,-50%)}30%,44%{transform:translate(calc(-50% - 9px),-50%)}60%,76%{transform:translate(calc(-50% + 9px),-50%)}}
-@media(prefers-reduced-motion:reduce){.eye,.eyes:not([data-tracking]) .pupil{animation:none}.pupil{transition:none}}
+h1{margin:0;font-size:clamp(30px,6vw,64px);font-weight:500;line-height:1.2;letter-spacing:-.04em;white-space:nowrap}
 </style>
 </head>
-<body><svg class="eye-shapes" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="eye-left" clipPathUnits="objectBoundingBox"><path d="M0 .15 C.3 0 .72 .02 1 .65 C.72 .98 .2 1 0 .15Z"/></clipPath><clipPath id="eye-right" clipPathUnits="objectBoundingBox"><path d="M1 .15 C.7 0 .28 .02 0 .65 C.28 .98 .8 1 1 .15Z"/></clipPath></defs></svg><main aria-label="CODEBREAK Creatives launches January 1, 2027"><div class="eyes" aria-hidden="true"><div class="eye"><div class="pupil"></div></div><div class="eye"><div class="pupil"></div></div></div><h1><time datetime="2027-01-01">2027.01.01</time></h1></main><script>
-(() => {
-  const eyes = document.querySelector('.eyes');
-  const pupils = [...document.querySelectorAll('.pupil')];
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let resetTimer;
-  function reset() {
-    clearTimeout(resetTimer);
-    eyes.removeAttribute('data-tracking');
-    pupils.forEach(pupil => {
-      pupil.style.removeProperty('--x');
-      pupil.style.removeProperty('--y');
-    });
-  }
-  function watch(event) {
-    if (reducedMotion.matches) return;
-    clearTimeout(resetTimer);
-    eyes.setAttribute('data-tracking', '');
-    pupils.forEach(pupil => {
-      const box = pupil.parentElement.getBoundingClientRect();
-      const dx = event.clientX - (box.left + box.width / 2);
-      const dy = event.clientY - (box.top + box.height / 2);
-      const distance = Math.hypot(dx, dy);
-      const strength = Math.min(distance / 180, 1);
-      pupil.style.setProperty('--x', (distance ? dx / distance * box.width * .17 * strength : 0) + 'px');
-      pupil.style.setProperty('--y', (distance ? dy / distance * box.height * .06 * strength : 0) + 'px');
-    });
-    resetTimer = setTimeout(reset, 2400);
-  }
-  window.addEventListener('pointermove', watch, { passive: true });
-  window.addEventListener('pointerdown', watch, { passive: true });
-  document.documentElement.addEventListener('pointerleave', reset);
-  window.addEventListener('blur', reset);
-  reducedMotion.addEventListener('change', reset);
-})();
-</script></body>
+<body><main aria-label="CODEBREAK Creatives launches January 1, 2027"><h1><time datetime="2027-01-01">2027.01.01</time></h1></main></body>
 </html>
