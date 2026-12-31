@@ -29,30 +29,91 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      # Temporary launch gate. Remove this step and restore artifact path '.' to launch.
-      - name: Prepare launch-only site
+      - name: Package public website files only
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import shutil
-          template = Path(".github/launch.html").read_text()
+          public_files = [
+              "about.html",
+              "about/index.html",
+              "assets/anuk-de-silva-mobile.webp",
+              "assets/anuk-de-silva.png",
+              "assets/clients/blackbean.png",
+              "assets/clients/fieldnote.png",
+              "assets/clients/formlane.png",
+              "assets/clients/hadramiah.png",
+              "assets/clients/leo.jpg",
+              "assets/clients/oracle.png",
+              "assets/clients/retro.jpg",
+              "assets/clients/style.png",
+              "assets/clients/tarolta.jpg",
+              "assets/clients/tki-construction.png",
+              "assets/clients/tki.png",
+              "assets/favicon.png",
+              "assets/favicon.svg",
+              "assets/lakmal-jayasankha-mobile.webp",
+              "assets/lakmal-jayasankha.png",
+              "assets/mark.svg",
+              "assets/merch/cash-flow.png",
+              "assets/merch/guardian-angel.png",
+              "assets/merch/the-grind.png",
+              "assets/mohamed-asjad-mobile.webp",
+              "assets/mohamed-asjad.png",
+              "assets/rashmika-founder-mobile.webp",
+              "assets/rashmika-founder.png",
+              "assets/raven-head.svg",
+              "assets/raven.svg",
+              "assets/sharaf-ahamad-mobile.webp",
+              "assets/sharaf-ahamad.png",
+              "assets/social/about.jpg",
+              "assets/social/clients.jpg",
+              "assets/social/contact.jpg",
+              "assets/social/entertainment.jpg",
+              "assets/social/home.jpg",
+              "assets/social/host.jpg",
+              "assets/social/services.jpg",
+              "assets/social/shop.jpg",
+              "clients.css",
+              "clients.html",
+              "clients/index.html",
+              "contact.html",
+              "contact/index.html",
+              "effects.js",
+              "entertainment.html",
+              "entertainment/index.html",
+              "host.html",
+              "host/index.html",
+              "index.html",
+              "raven.js",
+              "reel.js",
+              "script.js",
+              "services.html",
+              "services/index.html",
+              "shop.css",
+              "shop.html",
+              "shop.js",
+              "shop/index.html",
+              "sitemap.xml",
+              "styles.css",
+          ]
           output = Path("_site")
-          output.mkdir()
-          for source in Path(".").rglob("*.html"):
-              if any(part.startswith(".") or part == "_site" for part in source.parts):
-                  continue
+          output.mkdir(exist_ok=True)
+          for filename in public_files:
+              source = Path(filename)
+              if not source.is_file() or source.is_symlink():
+                  raise RuntimeError("Missing or unexpected public asset: " + filename)
               destination = output / source
               destination.parent.mkdir(parents=True, exist_ok=True)
-              destination.write_text(template)
-          (output / "404.html").write_text(template)
+              shutil.copyfile(source, destination)
           (output / ".nojekyll").touch()
-          if Path("CNAME").exists():
+          if Path("CNAME").is_file() and not Path("CNAME").is_symlink():
               shutil.copyfile("CNAME", output / "CNAME")
           PY
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Publish only launch screens; original website stays in source control.
+          # Publish the explicit website allowlist only.
           path: '_site'
   deploy:
     needs: package
